@@ -102,7 +102,7 @@ def fake_model(anchors, fail_second_page=False, beats=('the letter', 'the rain')
 
 def test_only_the_failing_page_is_rewritten_and_the_result_feeds_the_renderer():
     model, seen = fake_model(sw.extract_anchors(BRIEF), fail_second_page=True)
-    script = sw.write_script(BRIEF, model, medium='manga', pages=2, characters=['lily'], polish=0)
+    script = sw.write_script(BRIEF, model, medium='manga', pages=2, characters=['lily'], polish=0, dialogue_first=False)
     assert len(seen) == 4 and sum('Write page 1' in s for s in seen) == 1
     report = sw.report(script)
     assert (report['verbatim'], report['invented']) == (1, 0)
@@ -406,14 +406,14 @@ def book_model():
 def test_a_long_book_is_outlined_in_chunks_with_bounded_prompts_and_can_resume():
     model, seen = book_model()
     states = []
-    script = sw.write_script(BRIEF, model, medium='manga', pages=40, characters=['lily'], polish=0,
+    script = sw.write_script(BRIEF, model, medium='manga', pages=40, characters=['lily'], polish=0, dialogue_first=False,
                              on_page=lambda state: states.append(json.loads(json.dumps(state))))
     outlines = [s for s in seen if 'Plan exactly' in s]
     pages = [s for s in seen if 'ANCHORS FOR THIS PAGE' in s]
     assert len(outlines) == 5 and len(pages) == 40 and len(script['pages']) == 40
     assert max(map(len, pages)) < 1.5 * len(pages[5]) and max(map(len, outlines)) < 2 * len(outlines[1])
     model, again = book_model()
-    resumed = sw.write_script(BRIEF, model, medium='manga', pages=40, characters=['lily'], resume=states[29], polish=0)
+    resumed = sw.write_script(BRIEF, model, medium='manga', pages=40, characters=['lily'], resume=states[29], polish=0, dialogue_first=False)
     assert len(again) == 10 and len(resumed['pages']) == 40          # no outline again, only the ten missing pages
 
 
@@ -467,7 +467,7 @@ def test_a_thin_page_is_tried_again_and_the_best_valid_one_is_kept():
             return json.dumps({'pages': [{'beat': 'b', 'talk': ['she asks why', 'he answers'], 'pace': 'steady'}]})
         tries.append(prompt['user'])
         return json.dumps({'panels': [panel(['a1', 'a2', 'a4'], line('You knew. All along.', 'verbatim', 'a3')), panel(), panel()]})
-    script = sw.write_script(BRIEF, model, medium='manga', pages=1, characters=['lily'])
+    script = sw.write_script(BRIEF, model, medium='manga', pages=1, characters=['lily'], dialogue_first=False)
     assert len(tries) == 3 and 'CONVERSATION on this page' in tries[0] and 'she asks why' in tries[0]
     assert 'only 1 pieces of lettering' in tries[1]
     report = sw.report(script)
@@ -482,3 +482,83 @@ def test_a_full_conversation_has_no_gaps_and_narration_that_copies_the_brief_is_
     copied = [panel((), line('Charlie walks away in the rain.', kind='caption', speaker='narrator'))]
     assert any('repeats the brief' in g for g in sw.craft_gaps({'panels': copied}, anchors, sw.MEDIA['manga'], 'splash'))
     assert sw.LETTERING['screen'] == ('unboxed', 'rectangle')
+
+
+# ---- the conversation first, then the panels --------------------------------------------------------------------------
+def test_dialogue_is_written_first_and_staging_cannot_lose_or_reorder_it():
+    said = ['Where am I?', 'You knew. All along.', 'Knew what?', 'Do not pretend.', '...', 'I had to.']
+    seen = []
+
+    def model(prompt):
+        seen.append(prompt['user'])
+        if 'Plan exactly' in prompt['user']:
+            return json.dumps({'pages': [{'beat': 'b', 'talk': ['she asks', 'he answers', 'she doubts'], 'pace': 'calm'}]})
+        if 'Write only the conversation' in prompt['user']:
+            return json.dumps({'lines': [line(t) for t in said]})
+        boom = line('TAP', kind='sfx', speaker='narrator')
+        return json.dumps({'panels': [dict(panel(['a1', 'a2', 'a4']), lines=[3, 0]), dict(panel((), boom), lines=[1]), panel()]})
+    script = sw.write_script(BRIEF, model, medium='manga', pages=1, characters=['lily'], polish=0)
+    page = script['pages'][0]
+    assert page['pace'] == 'steady'                                     # three talking points will not fit a calm page
+    spoken = [x['text'] for p in page['panels'] for x in p['dialogue'] if x['kind'] != 'sfx']
+    assert spoken == said and any(x['text'] == 'TAP' for p in page['panels'] for x in p['dialogue'])
+    assert sw.report(script)['verbatim'] == 1 and len(seen) == 3 and 'THE DIALOGUE IS ALREADY WRITTEN' in seen[2]
+
+
+def test_a_conversation_cannot_tell_what_a_later_page_shows():
+    anchors = [dict(id='a1', kind='requirement', text='Yuina wakes in a white hall.'),
+               dict(id='a2', kind='requirement', text='Her family can be summoned by friendly gods.')]
+    ahead = sw.later_words(anchors, ['a2'], ['yuina'])
+    early = {'lines': [line('Where am I?'), line('Can gods bring my family?')]}
+    ok = {'lines': [line('Where am I?'), line('Is this a hall?')]}
+    assert any('later page' in e for e in sw.check_talk(early, anchors, ['a1'], sw.MEDIA['manga'], 2, ['lily'], ahead))
+    mixed = {'lines': [line('Where am I?'), line('Can gods bring my family?'), line('I was asleep. ' * 8)]}
+    assert sw.check_talk(mixed, anchors, ['a1'], sw.MEDIA['manga'], 3, ['lily'], ahead) == []
+    assert mixed['dropped'] == ['Can gods bring my family?'] and len(mixed['lines']) == 3
+    assert all(len(x['text'].split()) <= 18 for x in mixed['lines'])
+    assert sw.check_talk(ok, anchors, ['a1'], sw.MEDIA['manga'], 2, ['lily'], ahead) == []
+
+
+def test_a_line_wrongly_called_the_users_words_is_relabelled_but_a_changed_quote_is_not():
+    anchors = [dict(id='a1', kind='requirement', text='Yuina wakes.'), dict(id='a2', kind='quote', text='You knew.')]
+    page = {'panels': [{'dialogue': [line('Where am I?', 'verbatim', 'a1'), line('You know.', 'verbatim', 'a2')]}]}
+    sw.settle(page, anchors, ['a1', 'a2'], ['lily'])
+    first, second = page['panels'][0]['dialogue']
+    assert first['source'] == 'adapted' and first['relabelled'] and second['source'] == 'verbatim'
+
+
+# ---- the director -----------------------------------------------------------------------------------------------------
+def test_the_director_finds_the_cast_and_time_and_the_users_words_win():
+    brief = 'Mira opens the door. Tom was a child in that house. Ten years ago the roof burned. Outside, Lena waits.'
+    ids = [a['id'] for a in sw.extract_anchors(brief)]
+
+    def model(prompt):
+        rows = [{'id': ids[0], 'time': 'now', 'viewpoint': 'Mira'}, {'id': ids[1], 'time': 'past', 'viewpoint': 'Tom'},
+                {'id': ids[2], 'time': 'dream', 'viewpoint': 'none'}, {'id': ids[3], 'time': 'meanwhile', 'viewpoint': 'Lena'}]
+        return json.dumps({'characters': [{'name': n, 'look': 'tall'} for n in ('Mira', 'Tom', 'Lena', 'narrator', 'mira')], 'sentences': rows})
+    found = sw.direct(brief, model)
+    assert found['characters'] == ['mira', 'tom', 'lena'] and found['sentences'][ids[0]]['view'] == 'mira'
+    anchors = sw.extract_anchors(brief)
+    sw.apply_direction(anchors, found)
+    assert [a['time'] for a in anchors] == ['now', 'past', 'past', 'meanwhile']        # "ten years ago" stays a flashback
+    linear = sw.extract_anchors(brief)
+    sw.apply_direction(linear, found, 'linear')
+    assert [a['time'] for a in linear] == ['now', 'now', 'past', 'now']
+
+
+def test_a_story_needs_no_cast_and_no_page_count_and_neither_is_capped():
+    cast = [f'person{n}' for n in range(30)]
+    brief = ' '.join(f'Person{n} arrives at the hall.' for n in range(30))
+    seen = []
+
+    def model(prompt):
+        seen.append(prompt['user'])
+        if 'as its director' in prompt['user']:
+            part = json.loads(prompt['user'].split('SENTENCES: ')[1].split('\n')[0])
+            first = int(part[0]['id'][1:]) - 1
+            return json.dumps({'characters': [{'name': c, 'look': ''} for c in cast[first:first + len(part)]],
+                               'sentences': [{'id': a['id'], 'time': 'now', 'viewpoint': 'none'} for a in part]})
+        raise RuntimeError('stop after the director')
+    with pytest.raises(RuntimeError):
+        sw.write_script(brief, model, medium='manga', structure='linear')
+    assert sum('as its director' in x for x in seen) == 2 and '10 pages' in seen[-1] and 'person29' in seen[-1]

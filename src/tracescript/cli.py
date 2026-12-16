@@ -16,7 +16,7 @@ def main(argv=None) -> int:
     write.add_argument('--model', required=True, help='ollama:NAME, hf:PATH, openai:NAME, gemini:NAME or anthropic:NAME')
     write.add_argument('--medium', choices=sorted(scriptwriter.MEDIA), default='manga')
     write.add_argument('--pages', type=int, help='default: follows the length of the story')
-    write.add_argument('--characters', required=True, help='comma separated names')
+    write.add_argument('--characters', default='', help='comma separated names; default: the model finds them')
     write.add_argument('--describe', action='append', default=[], metavar='NAME=LOOKS', help='how a character looks and behaves')
     write.add_argument('--structure', choices=scriptwriter.STRUCTURES, default='auto')
     write.add_argument('--drafts', type=int, default=1)

@@ -105,6 +105,8 @@ def verify(script: dict, cues: dict | None = None) -> list[str]:
     """Check a saved or hand-edited script again, from its brief: anchors, every page rule, and the time relations. Empty means
     the script still is what its provenance record says it is."""
     anchors = scriptwriter.extract_anchors(script['brief'], cues)
+    if script.get('direction'):
+        scriptwriter.apply_direction(anchors, script['direction'], script['structure'])
     if anchors != script['anchors']:
         return ['the anchors do not match the brief']
     medium = scriptwriter.MEDIA[script['medium']]
