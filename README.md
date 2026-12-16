@@ -33,9 +33,10 @@
 2. **Checked output.** Your quoted lines appear exactly once, every part of the brief is used, and only a failing page is rewritten.
 3. **Built to be drawn.** Each panel has shot, camera angle, setting, time of day, light, mood, effects, transition and acting; each line has a balloon style; sound effects say what makes the sound.
 4. **Comic and manga craft.** Panel count follows the pacing of each page, with polyptychs and splash pages; manga reads right to left.
-5. **Non-linear stories.** Flashbacks, dreams, time loops, cold opens and cross-cuts, with the time order checked.
-6. **See it.** An HTML view links each line to your words; SVG thumbnails show the page layout and balloons.
-7. **Your model.** Local (Ollama, Transformers) or hosted (OpenAI-compatible, Gemini, Claude), or your own plugin.
+5. **A director step.** Leave the cast out and the model finds it; it also marks flashbacks, parallel scenes, dreams, loops and whose viewpoint each part is told from. Your own words about time, and your edits, win.
+6. **Non-linear stories.** Flashbacks, dreams, time loops, cold opens and cross-cuts, with the time order checked.
+7. **See it.** An HTML view links each line to your words; SVG thumbnails show the page layout and balloons.
+8. **Your model.** Local (Ollama, Transformers) or hosted (OpenAI-compatible, Gemini, Claude), or your own plugin.
 
 ## Quick Start
 
@@ -56,7 +57,7 @@ script = tracescript.write(
     brief,
     "ollama:gemma3",
     medium="manga",                  # or "comic"
-    characters=["mei", "ren"],
+    characters=["mei", "ren"],     # optional: the model finds the cast when you leave it out
     descriptions={"mei": "17, short hair, school blazer"},
 )                                    # pages follow the length of the story, or pass pages=12
 ```
@@ -85,7 +86,7 @@ Panel 1 (medium, wide, eye level)
 ### Command line
 
 ```bash
-tracescript write story.txt --model ollama:gemma3 --medium manga --characters mei,ren --out out
+tracescript write story.txt --model ollama:gemma3 --medium manga --out out   # add --characters mei,ren to fix the cast
 tracescript verify out/scripts.jsonl
 tracescript draw out/scripts.jsonl --out pages
 ```

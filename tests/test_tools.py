@@ -74,3 +74,13 @@ def test_hosted_models_take_keys_from_the_environment_only(monkeypatch):
     monkeypatch.setattr(urllib.request, 'urlopen', opened)
     assert scriptkit.load_model('gemini:x', base_url='https://host/v1') ({'system': 's', 'user': 'u'}) == '{"ok": 1}'
     assert sent[0].full_url == 'https://host/v1/chat/completions'
+
+
+def test_a_directed_script_still_verifies_against_its_brief():
+    brief = 'Mira opens the door. The house was Tom\'s.'
+    ids = [a['id'] for a in sw.extract_anchors(brief)]
+    direction = {'characters': ['mira'], 'sentences': {ids[1]: {'time': 'past', 'view': 'mira'}}}
+    anchors = sw.extract_anchors(brief)
+    sw.apply_direction(anchors, direction)
+    saved = {'brief': brief, 'medium': 'manga', 'structure': 'auto', 'anchors': anchors, 'characters': ['mira'], 'pages': [], 'direction': direction}
+    assert 'the anchors do not match the brief' not in scriptkit.verify(saved)
