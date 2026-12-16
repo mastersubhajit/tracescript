@@ -1,7 +1,11 @@
 # Changelog
 ## 0.1.0 (unreleased)
 
+- Positioning: tracescript is a chronological, non-linear story script writer. The README, package description, logo and docstrings now lead with story time; source tracing is described as what keeps the script faithful to your text.
+- `tracescript.plan`, `story_graph`, `render_script` and `check`: plain functions on JSON values. `story_graph` gives panels in reading order with their story time and the derived time relations as edges.
+- `tracescript serve`: a JSON HTTP API on the standard library (`/v1/write`, `/v1/plan`, `/v1/render`, `/v1/check`, `/v1/models`), local by default, with an optional bearer token.
+- `tracescript mcp`: an MCP server (`pip install "tracescript[mcp]"`) with tools to plan, write, graph, render and check scripts.
 - Ready for PyPI: full package metadata and project links, the version read from `tracescript.__version__`, an sdist that carries its tests, a packaging check in CI and a TestPyPI dry run.
 - README: a new logo in the Space's style, a Hugging Face Space badge and live demo section, diagrams of source tracing and the six steps, and the shape of a script.
 - A director step: cast, story time and viewpoint are chosen by the model when you leave them out; no cap on characters or pages.
-First version: traceable scripts for manga and comics, art direction, eight balloon styles and sound effects, pacing, polyptychs, non-linear time, screenplay input, page previews, five model providers, plugins and a command line.
+First version: chronological, non-linear scripts for manga and comics with source tracing, art direction, eight balloon styles and sound effects, pacing, polyptychs, non-linear time, screenplay input, page previews, five model providers, plugins and a command line.

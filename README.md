@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>Traceable comic and manga scripts from your own words, with any LLM.</b>
+  <b>A chronological, non-linear story script writer for comics and manga, with any LLM.</b>
 </p>
 
 <p align="center">
@@ -29,6 +29,9 @@
 - [What a Script Contains](#what-a-script-contains)
 - [Screenplays, Long Books and Layout](#screenplays-long-books-and-layout)
 - [How It Works](#how-it-works)
+- [Python API](#python-api)
+- [HTTP API](#http-api)
+- [MCP Server](#mcp-server)
 - [Benchmark](#benchmark)
 - [Limitations](#limitations)
 - [Contributing](#contributing)
@@ -37,19 +40,21 @@
 
 ## Introduction
 
-`tracescript` is a Python library that uses an LLM to turn a short brief, or a screenplay, into a paged comic or manga script that an artist can draw from. It is the reverse of information extraction: a few sentences become many pages, and every line still says where it came from.
+`tracescript` is a chronological, non-linear story script writer. It uses an LLM to turn a short brief, or a screenplay, into a paged comic or manga script an artist (or an image model) can draw from, and it keeps the story's timeline while doing it. A story can be told out of order, with flashbacks, flash-forwards, parallel scenes, dreams and time loops, and every panel still knows where it sits in story time and how it relates to an earlier one.
 
-<p align="center"><img src="https://github.com/mastersubhajit/tracescript/blob/main/docs/source-tracing.svg?raw=true" width="900" alt="Each line of a script linked to the words of the brief it came from"></p>
+That timeline is a graph you can read: panels in reading order, each placed in story time (`now`, `past`, `future`, `meanwhile`, `dream`, `loop`), with a derived relation (`NEXT`, `FLASHBACK`, `FLASHFORWARD`, `CONCURRENT`, `PERSPECTIVE`) and the evidence for it. The storyboard export hands the same timeline to an image pipeline, so continuity follows story time rather than page order.
+
+<p align="center"><img src="https://github.com/mastersubhajit/tracescript/blob/main/docs/story-time.svg?raw=true" width="900" alt="Panels in reading order, placed in now, past, meanwhile and future, with flashback, concurrent and flash-forward relations"></p>
 
 ## Why tracescript?
 
-1. **Source tracing.** Every line is `verbatim` (your words), `adapted` or `invented`, with character positions into your text computed by code.
-2. **Checked output.** Your quoted lines appear exactly once, every part of the brief is used, and only a failing page is rewritten.
-3. **Built to be drawn.** Each panel has shot, camera angle, setting, time of day, light, mood, effects, transition and acting; each line has a balloon style; sound effects say what makes the sound.
-4. **Comic and manga craft.** Panel count follows the pacing of each page, with polyptychs and splash pages; manga reads right to left.
-5. **A director step.** Leave the cast out and the model finds it; it also marks flashbacks, parallel scenes, dreams, loops and whose viewpoint each part is told from. Your own words about time, and your edits, win.
-6. **Non-linear stories.** Flashbacks, dreams, time loops, cold opens and cross-cuts, with the time order checked.
-7. **See it.** An HTML view links each line to your words; SVG thumbnails show the page layout and balloons.
+1. **Non-linear by design.** Flashbacks, flash-forwards, cross-cuts, cold opens, dreams and time loops are planned per panel, and code checks the time order.
+2. **A story-time graph.** Every panel has a place in story time and a relation to an earlier panel, with evidence. `tracescript.story_graph(script)` gives it as nodes and edges.
+3. **A director step.** Leave the cast out and the model finds it; it also marks which sentences are now, past, meanwhile, dream or loop, and whose viewpoint each part is told from. Your own words about time, and your edits, win.
+4. **Built to be drawn.** Each panel has shot, camera angle, setting, time of day, light, mood, effects, transition and acting; each line has a balloon style; sound effects say what makes the sound.
+5. **Comic and manga craft.** Panel count follows the pacing of each page, with polyptychs and splash pages; manga reads right to left.
+6. **Faithful to your text.** Your quoted lines appear exactly once and every part of the brief is used. Each line is marked `verbatim`, `adapted` or `invented`, with character positions into your text, so you can see what the model added.
+7. **Use it anywhere.** A Python library, a command line, a JSON HTTP API and an MCP server for assistants.
 8. **Your model.** Local (Ollama, Transformers) or hosted (OpenAI-compatible, Gemini, Claude), or your own plugin.
 
 ## Live Demo
@@ -88,6 +93,7 @@ script = tracescript.write(
 print(tracescript.to_screenplay(script))        # the script
 tracescript.save_pages(script, "pages")         # page_1.svg, page_2.svg, ...
 tracescript.visualize([script], "script.html")  # each line linked to your words
+graph = tracescript.story_graph(script)          # panels and time relations, as JSON
 tracescript.save_scripts([script], "scripts.jsonl")
 assert tracescript.verify(script) == []
 ```
@@ -109,6 +115,8 @@ Panel 1 (medium, wide, eye level)
 tracescript write story.txt --model ollama:gemma3 --medium manga --out out   # add --characters mei,ren to fix the cast
 tracescript verify out/scripts.jsonl
 tracescript draw out/scripts.jsonl --out pages
+tracescript serve --model ollama:gemma3          # JSON HTTP API on 127.0.0.1:8765
+tracescript mcp --model ollama:gemma3            # MCP server for assistants
 ```
 
 ## Installation
@@ -117,6 +125,7 @@ tracescript draw out/scripts.jsonl --out pages
 pip install tracescript                  # core, no dependencies
 pip install "tracescript[hf]"            # local Transformers checkpoints
 pip install "tracescript[anthropic]"     # Claude
+pip install "tracescript[mcp]"           # the MCP server
 ```
 
 From a clone, for development:
@@ -159,7 +168,10 @@ API keys are read from the environment only. The hosted providers are tested aga
 }
 ```
 
-Every `anchor` names a span of your brief (`"a2"` is characters 38 to 90 above), and `tracescript.verify(script)` checks the whole script against it. `scriptwriter.report(script)` counts your words, adapted and invented lines, repairs and time relations.
+`when` places the panel in story time and `relation` says how it follows the earlier panel it is placed against. Every `anchor` names a span of your brief (`"a2"` is characters 38 to 90 above), and `tracescript.verify(script)` checks the whole script against it.
+
+<p align="center"><img src="https://github.com/mastersubhajit/tracescript/blob/main/docs/source-tracing.svg?raw=true" width="900" alt="Each line of a script linked to the words of the brief it came from"></p>
+ `scriptwriter.report(script)` counts your words, adapted and invented lines, repairs and time relations.
 
 | | |
 |---|---|
@@ -200,6 +212,71 @@ Balloon kinds: speech, shout, whisper, weak, electronic, off-panel, thought, cap
 2. **Page plan.** Code gives each page its anchors in story order; the model plans a beat and a pace.
 3. **Dialogue and staging.** The model writes one page: the conversation, then the panels.
 4. **Checks.** Code checks the page, repairs what it safely can (and counts each repair), or asks again. Then it derives the time relations and lays out the page.
+
+## Python API
+
+Every function below takes and returns plain JSON-ready values. Only `write` calls a model.
+
+```python
+import tracescript
+
+plan = tracescript.plan(brief)                    # anchors, the story times found, default page count
+script = tracescript.write(brief, "ollama:gemma3", medium="manga", structure="flashback")
+graph = tracescript.story_graph(script)           # {"nodes": [...], "edges": [...]}
+board = tracescript.render_script(script, "storyboard")   # also "screenplay", "graph"
+result = tracescript.check(script)                # {"ok", "problems", "report"}
+```
+
+`story_graph` returns panels as nodes (`page_0_p0`, `page_0_p1`, ..., counted from 0 like the storyboard's ids) with their story time, cast and anchors, a `reads_next` edge for reading order, and a `time` edge from each panel to the earlier one it is placed against. For a jump in time, the evidence is the sentence of your brief that set it:
+
+```json
+{"from": "page_0_p1", "to": "page_0_p2", "kind": "time", "relation": "FLASHBACK", "evidence": "Ten years earlier, Ren hid it."}
+```
+
+## HTTP API
+
+`tracescript serve` runs a small JSON API on the standard library, with no extra dependencies.
+
+```bash
+tracescript serve --model ollama:gemma3 --port 8765
+curl -s localhost:8765/v1/write -d '{"brief": "Mei finds a letter. Ten years earlier, Ren hid it.", "medium": "manga", "format": "graph"}'
+```
+
+| Route | Body | Returns |
+|---|---|---|
+| `POST /v1/write` | `brief`, and any of `medium`, `pages`, `characters`, `structure`, `paces`, `descriptions`, `drafts`, `polish`, `format` | `{"script"}`, plus the chosen `format` |
+| `POST /v1/plan` | `brief` | anchors, story times, page count |
+| `POST /v1/render` | `script`, `format` (`screenplay`, `storyboard`, `graph`) | the rendering |
+| `POST /v1/check` | `script` | `{"ok", "problems", "report"}` |
+| `GET /v1/models` | | known model prefixes |
+| `GET /health` | | version |
+
+It listens on `127.0.0.1` by default and writes with the server's own model. Set `TRACESCRIPT_API_TOKEN` to require `Authorization: Bearer <token>`; it is required before listening on any other address. `--allow-any-model` lets a request name its own `model`. Briefs are not logged.
+
+## MCP Server
+
+`tracescript mcp` lets an assistant plan, write and read non-linear scripts through the [Model Context Protocol](https://modelcontextprotocol.io). Install `tracescript[mcp]`, then add it to your client, for example Claude Desktop's `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "tracescript": {"command": "tracescript", "args": ["mcp", "--model", "ollama:gemma3"]}
+  }
+}
+```
+
+or Claude Code: `claude mcp add tracescript -- tracescript mcp --model ollama:gemma3`.
+
+| Tool | Needs the model | Does |
+|---|---|---|
+| `plan_story` | no | the story times a brief moves through, its anchors and page count |
+| `write_script` | yes | writes the script; `output` can be `script`, `screenplay`, `storyboard` or `graph` |
+| `story_graph` | no | panels and time relations of a script |
+| `render_script` | no | screenplay, storyboard or graph |
+| `check_script` | no | problems and a summary |
+| `list_models` | no | model prefixes and the server's model |
+
+It runs over stdio by default; `--transport streamable-http --port 8766` serves it over HTTP on `127.0.0.1`.
 
 ## Benchmark
 
