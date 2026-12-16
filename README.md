@@ -319,7 +319,7 @@ See [CONTRIBUTING.md](https://github.com/mastersubhajit/tracescript/blob/main/CO
 pip install -e ".[test]" && pytest
 ```
 
-Releases go to PyPI through [Trusted Publishing](https://github.com/mastersubhajit/tracescript/blob/main/docs/publishing.md). Changes are listed in the [changelog](https://github.com/mastersubhajit/tracescript/blob/main/CHANGELOG.md).
+Changes are listed in the [changelog](https://github.com/mastersubhajit/tracescript/blob/main/CHANGELOG.md).
 
 ## Citation
 
