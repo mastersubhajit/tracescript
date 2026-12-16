@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/mastersubhajit/tracescript/actions/workflows/test.yml"><img alt="tests" src="https://github.com/mastersubhajit/tracescript/actions/workflows/test.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="licence: Apache 2.0" src="https://img.shields.io/badge/licence-Apache%202.0-39ff6a?labelColor=06140b"></a>
+  <a href="https://github.com/mastersubhajit/tracescript/blob/main/LICENSE"><img alt="licence: Apache 2.0" src="https://img.shields.io/badge/licence-Apache%202.0-39ff6a?labelColor=06140b"></a>
   <img alt="python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-39ff6a?labelColor=06140b">
   <img alt="core dependencies: none" src="https://img.shields.io/badge/core%20dependencies-none-39ff6a?labelColor=06140b">
   <img alt="status: alpha" src="https://img.shields.io/badge/status-alpha-ffc53d?labelColor=06140b">
@@ -113,14 +113,18 @@ tracescript draw out/scripts.jsonl --out pages
 
 ## Installation
 
-Not yet on PyPI. From a clone:
+```bash
+pip install tracescript                  # core, no dependencies
+pip install "tracescript[hf]"            # local Transformers checkpoints
+pip install "tracescript[anthropic]"     # Claude
+```
+
+From a clone, for development:
 
 ```bash
 git clone https://github.com/mastersubhajit/tracescript
 cd tracescript
-pip install -e .                 # core, no dependencies
-pip install -e ".[hf]"           # local Transformers checkpoints
-pip install -e ".[anthropic]"    # Claude
+pip install -e ".[test]"
 ```
 
 ## Using Different Models
@@ -135,7 +139,7 @@ pip install -e ".[anthropic]"    # Claude
 
 API keys are read from the environment only. The hosted providers are tested against stand-in servers, not yet against the live services.
 
-**Your own provider:** register a function, or ship a package with a `tracescript.providers` entry point. See [docs/providers.md](docs/providers.md).
+**Your own provider:** register a function, or ship a package with a `tracescript.providers` entry point. See [docs/providers.md](https://github.com/mastersubhajit/tracescript/blob/main/docs/providers.md).
 
 ## What a Script Contains
 
@@ -214,18 +218,18 @@ _Not finished yet: no results are claimed._
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Tests use stand-in models, so they need no GPU or key:
+See [CONTRIBUTING.md](https://github.com/mastersubhajit/tracescript/blob/main/CONTRIBUTING.md) and the [code of conduct](https://github.com/mastersubhajit/tracescript/blob/main/CODE_OF_CONDUCT.md). Tests use stand-in models, so they need no GPU or key:
 
 ```bash
 pip install -e ".[test]" && pytest
 ```
 
-Releases go to PyPI through [Trusted Publishing](docs/publishing.md). Changes are listed in the [changelog](CHANGELOG.md).
+Releases go to PyPI through [Trusted Publishing](https://github.com/mastersubhajit/tracescript/blob/main/docs/publishing.md). Changes are listed in the [changelog](https://github.com/mastersubhajit/tracescript/blob/main/CHANGELOG.md).
 
 ## Citation
 
-Use **Cite this repository** on GitHub, or [CITATION.cff](CITATION.cff).
+Use **Cite this repository** on GitHub, or [CITATION.cff](https://github.com/mastersubhajit/tracescript/blob/main/CITATION.cff).
 
 ## Disclaimer
 
-Research software under the [Apache 2.0 licence](LICENSE). Model output is unreviewed: check it before publishing anything made from it, and do not use it to copy other authors' work.
+Research software under the [Apache 2.0 licence](https://github.com/mastersubhajit/tracescript/blob/main/LICENSE). Model output is unreviewed: check it before publishing anything made from it, and do not use it to copy other authors' work.
