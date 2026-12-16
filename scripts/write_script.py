@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Write traceable comic and manga scripts with a local model, keeping every prompt and reply.
+"""Write non-linear comic and manga scripts with a local model, keeping every prompt and reply.
 
   python scripts/write_script.py --ollama gemma3 --briefs examples/script_briefs.jsonl --out runs/scripts/gemma3
   python scripts/write_script.py --model models/llm/NAME --briefs examples/script_briefs.jsonl --out runs/scripts/NAME

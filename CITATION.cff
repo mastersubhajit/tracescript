@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it."
-title: "tracescript: traceable comic and manga script writing"
+title: "tracescript: a chronological, non-linear story script writer for comics and manga"
 authors:
   - name: "The tracescript authors"
 version: 0.1.0

@@ -172,7 +172,7 @@ def visualize(scripts: list[dict], path=None) -> str:
                                 f'<small>{e(line["source"])}</small></div>')
                 body.append('</div>')
         body.append('</section>')
-    page = (f'<!doctype html><meta charset="utf-8"><title>Traceable scripts</title><style>{_STYLE}</style>'
+    page = (f'<!doctype html><meta charset="utf-8"><title>tracescript scripts</title><style>{_STYLE}</style>'
             f'{"".join(body)}<script>{_SCRIPT}</script>')
     if path is not None:
         Path(path).write_text(page, encoding='utf-8')

@@ -1,4 +1,5 @@
-"""Traceable comic and manga script writing from a user's text, one page at a time, in any story-time order.
+"""Chronological, non-linear story script writing: a user's text becomes a comic or manga script, one page at a time, in any
+story-time order, with every panel placed in time against an earlier one.
 
 Information extraction (e.g. LangExtract) maps a document to records grounded in it. This goes the other way: a short
 brief becomes a longer script. Grounding is kept in that direction too. Code decides what it can: it cuts the brief into
