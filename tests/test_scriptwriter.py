@@ -562,3 +562,21 @@ def test_a_story_needs_no_cast_and_no_page_count_and_neither_is_capped():
     with pytest.raises(RuntimeError):
         sw.write_script(brief, model, medium='manga', structure='linear')
     assert sum('as its director' in x for x in seen) == 2 and '10 pages' in seen[-1] and 'person29' in seen[-1]
+
+
+def test_a_conversation_that_cannot_be_staged_is_given_up_and_repeats_are_dropped_early():
+    def model(prompt):
+        user = prompt['user']
+        if 'Plan exactly' in user:
+            return json.dumps({'pages': [{'beat': 'b', 'talk': ['she asks', 'he answers'], 'pace': 'steady'}]})
+        if 'Write only the conversation' in user:
+            return json.dumps({'lines': [line(f'Where is number {n}?') for n in range(8)]})
+        if 'THE DIALOGUE IS ALREADY WRITTEN' in user:
+            return json.dumps({'panels': []})
+        return json.dumps({'panels': [panel(['a1', 'a2', 'a4'], line('You knew. All along.', 'verbatim', 'a3')), panel(), panel()]})
+    script = sw.write_script(BRIEF, model, medium='manga', pages=1, characters=['lily'], polish=0, attempts=2)
+    assert len(script['pages'][0]['panels']) == 3
+    reply = {'lines': [line('We said this already.'), line('Something new here.'), line('And one more.')]}
+    before = [panel((), line('We said this already.'))]
+    assert sw.check_talk(reply, [], [], sw.MEDIA['manga'], 3, ['lily'], before=before) == []
+    assert [x['text'] for x in reply['lines']] == ['Something new here.', 'And one more.']
