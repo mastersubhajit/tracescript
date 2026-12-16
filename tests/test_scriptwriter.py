@@ -580,3 +580,18 @@ def test_a_conversation_that_cannot_be_staged_is_given_up_and_repeats_are_droppe
     before = [panel((), line('We said this already.'))]
     assert sw.check_talk(reply, [], [], sw.MEDIA['manga'], 3, ['lily'], before=before) == []
     assert [x['text'] for x in reply['lines']] == ['Something new here.', 'And one more.']
+
+
+def test_a_line_repeated_on_every_try_is_removed_instead_of_failing_the_book():
+    def model(prompt):
+        user = prompt['user']
+        if 'Plan exactly' in user:
+            return json.dumps({'pages': [{'beat': f'b{n}', 'pace': 'steady'} for n in range(2)]})
+        own = [a for a in ('a1', 'a2', 'a3', 'a4') if f'"id": "{a}"' in user.split('ANCHORS FOR THIS PAGE')[1].split('\n')[0]]
+        said = [line('You knew. All along.', 'verbatim', 'a3')] if 'a3' in own else []
+        first = 'PAGE 1 OF' in user
+        return json.dumps({'panels': [dict(panel(own, *said), description=f'{first} one'),
+                                      dict(panel((), line('Come and see the world.')), description=f'{first} two'),
+                                      dict(panel(), description=f'{first} three')]})
+    script = sw.write_script(BRIEF, model, medium='manga', pages=2, characters=['lily'], polish=0, dialogue_first=False, attempts=2)
+    assert script['pages'][1]['removed'] == ['Come and see the world.'] and len(script['pages']) == 2
