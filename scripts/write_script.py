@@ -5,7 +5,7 @@
   python scripts/write_script.py --model models/llm/NAME --briefs examples/script_briefs.jsonl --out runs/scripts/NAME
 
 One JSON object per line of --briefs: {"id", "brief", "medium": "manga"|"comic", "pages", "characters": [..]} and optionally
-"structure": "auto" (default: follow the brief's time wording) | "linear" | "flashback" | "cold_open" | "crosscut" | "dream" | "time_loop"; "splash_pages": [n]; "examples": [{"panels": [..]}].
+"structure": "auto" (default: follow the brief's time wording) | "linear" | "flashback" | "cold_open" | "crosscut" | "dream" | "time_loop"; "splash_pages": [n]; "paces": {"3": "polyptych"}; "examples": [{"panels": [..]}].
 For each: <out>/<id>/script.md (to read), script.html (lines linked to the brief), script.json, storyboard.json, report.json and transcript.jsonl (every prompt and reply).
 A brief with a script.json is skipped, so a stopped run is resumed by running it again. A brief the model cannot satisfy gets
 failed.json and the others still run; the exit status is then 1."""
@@ -35,21 +35,26 @@ def run(briefs: list[dict], generator, out: Path, settings: dict, attempts: int 
         if (folder / 'script.json').is_file():
             totals['skipped'] += 1; continue
         folder.mkdir(parents=True, exist_ok=True)
-        with (folder / 'transcript.jsonl').open('w', encoding='utf-8') as transcript:
+        with (folder / 'transcript.jsonl').open('a', encoding='utf-8') as transcript:
             def recorded(prompt):
                 started = time.time()
                 reply = generator(prompt)
                 transcript.write(json.dumps({'system': prompt['system'], 'user': prompt['user'], 'attempt': prompt.get('attempt', 0), 'reply': reply, 'seconds': round(time.time() - started, 2)}, ensure_ascii=False) + '\n')
                 transcript.flush()
                 return reply
+            partial = folder / 'partial.json'               # pages already written survive a failure or a stop
+            resume = json.loads(partial.read_text(encoding='utf-8')) if partial.is_file() else None
             try:
                 script = scriptwriter.write_script(brief['brief'], recorded, medium=brief['medium'], pages=brief['pages'],
                                                    characters=brief['characters'], structure=brief.get('structure', 'auto'), attempts=attempts,
-                                                   splash_pages=tuple(brief.get('splash_pages', ())), examples=tuple(brief.get('examples', ())))
+                                                   splash_pages=tuple(brief.get('splash_pages', ())), examples=tuple(brief.get('examples', ())),
+                                                   paces={int(n): v for n, v in brief.get('paces', {}).items()}, resume=resume,
+                                                   on_page=lambda state: partial.write_text(json.dumps(state, ensure_ascii=False), encoding='utf-8'))
             except ValueError as error:
                 (folder / 'failed.json').write_text(json.dumps({'error': str(error), 'settings': settings}, indent=2), encoding='utf-8')
                 totals['failed'] += 1; continue
         (folder / 'failed.json').unlink(missing_ok=True)
+        partial.unlink(missing_ok=True)
         save = lambda name, value: (folder / name).write_text(json.dumps(value, indent=2, ensure_ascii=False), encoding='utf-8')
         save('storyboard.json', scriptwriter.to_storyboard(script))
         save('report.json', scriptwriter.report(script))
