@@ -133,6 +133,6 @@ def call(name: str, arguments=None, model: str | None = None) -> dict:
             return {format: api.render(_script(args['script']), format)}
         if name == 'check_script':
             return api.check(_script(args['script']))
-        return {'prefixes': api.models(), 'model': model, 'version': __version__}
+        return {'prefixes': api.models(), 'model': getattr(model, 'model_id', model), 'version': __version__}
     except KeyError as missing:
         raise ValueError(f'missing argument {missing}') from None

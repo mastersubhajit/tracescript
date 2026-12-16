@@ -103,6 +103,27 @@ The server refuses to listen on a public address without `TRACESCRIPT_MCP_TOKEN`
 `https://YOUR-HOST/mcp?key=<token>`. Treat that URL as a password. Requests are not logged. The model here is the
 server's, so every script written through it uses your API key: share the URL only with people you trust.
 
+### Keys for many people
+
+To let other people in without sharing one token, give each person their own key with a monthly budget:
+
+```bash
+tracescript keys create alice --name laptop --store keys.json   # prints the key once
+tracescript keys list alice --store keys.json
+tracescript keys usage alice --store keys.json
+tracescript keys limit alice 2000000 --store keys.json          # tokens a month
+tracescript keys revoke alice <key-id> --store keys.json
+tracescript mcp --transport streamable-http --host 0.0.0.0 --keys keys.json
+```
+
+`tracescript serve --keys keys.json` does the same for the JSON API, and adds `GET /v1/usage`. The file holds only
+hashes of the keys. A key works as a bearer token or as `?key=`. Tokens are counted as about one for every four
+characters sent to and received from the model; a person over budget gets HTTP 429 until the 1st of next month (UTC).
+The default budget is 1,000,000 tokens a month and five keys a person.
+
+On the Hugging Face Space, people sign in with Hugging Face and make, see and revoke their own keys under
+**Your API keys**, then use `https://<space>.hf.space/mcp?key=<key>`.
+
 ### ChatGPT
 
 **As an MCP plugin** (where your plan allows custom MCP servers):

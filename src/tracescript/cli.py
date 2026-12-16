@@ -32,11 +32,18 @@ def main(argv=None) -> int:
     serve.add_argument('--port', type=int, default=8765)
     serve.add_argument('--model', help='the model requests write with')
     serve.add_argument('--allow-any-model', action='store_true', help='let each request name its own model')
+    serve.add_argument('--keys', metavar='FILE', help='per-user keys and budgets (see tracescript keys)')
     mcp = commands.add_parser('mcp', help='run the MCP server for assistants (needs tracescript[mcp])')
     mcp.add_argument('--model', help='default: TRACESCRIPT_MODEL')
     mcp.add_argument('--transport', choices=('stdio', 'streamable-http', 'sse'), default='stdio')
     mcp.add_argument('--host', default='127.0.0.1')
     mcp.add_argument('--port', type=int, default=8766)
+    mcp.add_argument('--keys', metavar='FILE', help='per-user keys and budgets, for the HTTP transports')
+    manage = commands.add_parser('keys', help='create, list and revoke API keys for serve --keys and mcp --keys')
+    manage.add_argument('action', choices=('create', 'list', 'revoke', 'usage', 'limit'))
+    manage.add_argument('user')
+    manage.add_argument('value', nargs='?', help='create: a name for the key; revoke: the key id, or all; limit: tokens a month')
+    manage.add_argument('--store', default='keys.json', help='the keys file (default keys.json)')
     tools = commands.add_parser('tools', help='print the tools as function-calling schemas for any model API')
     tools.add_argument('--format', choices=('openai', 'responses', 'anthropic', 'gemini', 'mcp'), default='openai')
     call = commands.add_parser('call', help='run one tool with JSON arguments and print the JSON result')
@@ -48,7 +55,21 @@ def main(argv=None) -> int:
     try:
         if args.command == 'serve':
             from tracescript import server
-            server.serve(args.host, args.port, args.model, args.allow_any_model)
+            server.serve(args.host, args.port, args.model, args.allow_any_model, args.keys)
+            return 0
+        if args.command == 'keys':
+            from tracescript.keys import KeyStore
+            store, user, value = KeyStore(args.store), args.user, args.value
+            if args.action == 'create':
+                key, record = store.create(user, value or '')
+                print(f'{key}\n(id {record["id"]}: shown once, keep it secret)')
+            elif args.action == 'revoke':
+                print(store.revoke_all(user) if value == 'all' else int(store.revoke(user, value or '')), 'revoked')
+            elif args.action == 'limit':
+                store.set_limit(user, int(value) if value else None)
+                print(json.dumps(store.usage(user)))
+            else:
+                print(json.dumps(store.keys(user, include_revoked=True) if args.action == 'list' else store.usage(user), indent=2))
             return 0
         if args.command in ('tools', 'call'):
             from tracescript import tools as toolkit
@@ -60,7 +81,7 @@ def main(argv=None) -> int:
             return 0
         if args.command == 'mcp':
             from tracescript import mcp_server
-            mcp_server.run(args.model, args.transport, args.host, args.port)
+            mcp_server.run(args.model, args.transport, args.host, args.port, args.keys)
             return 0
         if args.command == 'write':
             brief = sys.stdin.read() if args.input == '-' else Path(args.input).read_text(encoding='utf-8')
