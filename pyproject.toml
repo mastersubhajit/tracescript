@@ -1,16 +1,38 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "tracescript"
 version = "0.1.0"
+description = "Traceable comic and manga script writing from a short brief or a screenplay, with any local or hosted LLM."
+readme = "README.md"
 requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "The tracescript authors" }]
+keywords = ["comics", "manga", "script", "llm", "storyboard", "provenance"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Topic :: Artistic Software",
+  "Topic :: Text Processing :: Linguistic",
+]
 dependencies = []
 
 [project.optional-dependencies]
 hf = ["torch", "transformers"]
+anthropic = ["anthropic"]
 test = ["pytest"]
+
+[project.scripts]
+tracescript = "tracescript.cli:main"
+
+[project.urls]
+Repository = "https://github.com/mastersubhajit/tracescript"
+Issues = "https://github.com/mastersubhajit/tracescript/issues"
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
+testpaths = ["tests"]
