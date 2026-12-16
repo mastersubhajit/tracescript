@@ -23,7 +23,8 @@ from tracescript.providers import AnthropicModel, OpenAICompatibleModel
 # ollama and hf keep the brief on this machine; the others send it to the service named.
 PROVIDERS = {'ollama': OllamaModel, 'hf': LocalChatModel, 'anthropic': AnthropicModel,
              'openai': OpenAICompatibleModel,
-             'gemini': lambda name, **options: OpenAICompatibleModel(name, provider='gemini', **options)}
+             'gemini': lambda name, **options: OpenAICompatibleModel(name, provider='gemini', **options),
+             'hfapi': lambda name, **options: OpenAICompatibleModel(name, provider='hfapi', **options)}
 PLUGIN_GROUP = 'tracescript.providers'
 
 
