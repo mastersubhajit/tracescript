@@ -1,0 +1,306 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "tracescript",
+    "version": "0.1.0",
+    "description": "A chronological, non-linear story script writer: turns a brief into a paged comic or manga script whose panels keep their place in story time."
+  },
+  "servers": [
+    {
+      "url": "https://YOUR-HOST"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/v1/write": {
+      "post": {
+        "operationId": "writeScript",
+        "summary": "Write a comic or manga script from a brief",
+        "description": "Use this to write a story as a paged script that keeps its timeline (flashbacks, flash-forwards, parallel scenes, dreams, loops). Leave pages and characters out to let tracescript choose.",
+        "x-openai-isConsequential": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "brief": {
+                    "type": "string",
+                    "description": "A few sentences or a screenplay. Lines in quotes are kept word for word."
+                  },
+                  "medium": {
+                    "type": "string",
+                    "enum": [
+                      "manga",
+                      "comic"
+                    ]
+                  },
+                  "pages": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "characters": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "structure": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "linear",
+                      "flashback",
+                      "cold_open",
+                      "crosscut",
+                      "dream",
+                      "time_loop"
+                    ]
+                  },
+                  "descriptions": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "How each named character looks and behaves"
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "script",
+                      "screenplay",
+                      "storyboard",
+                      "graph"
+                    ],
+                    "description": "Also return the script in this form"
+                  }
+                },
+                "required": [
+                  "brief"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "script": {
+                      "type": "object",
+                      "description": "A script as /v1/write returned it. Pass it back unchanged.",
+                      "additionalProperties": true
+                    },
+                    "screenplay": {
+                      "type": "string"
+                    },
+                    "storyboard": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "graph": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or wrong"
+          }
+        }
+      }
+    },
+    "/v1/plan": {
+      "post": {
+        "operationId": "planStory",
+        "summary": "Read the story times in a brief, without a model",
+        "description": "Use this first to see which story times (now, past, future, meanwhile, dream, loop) a brief moves through, its anchors and the default page count.",
+        "x-openai-isConsequential": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "brief": {
+                    "type": "string",
+                    "description": "A few sentences or a screenplay. Lines in quotes are kept word for word."
+                  }
+                },
+                "required": [
+                  "brief"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or wrong"
+          }
+        }
+      }
+    },
+    "/v1/render": {
+      "post": {
+        "operationId": "renderScript",
+        "summary": "Render a script as a screenplay, storyboard or story-time graph",
+        "description": "Use this to turn a script from writeScript into readable screenplay text, a storyboard for an image pipeline, or the story-time graph.",
+        "x-openai-isConsequential": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "script": {
+                    "type": "object",
+                    "description": "A script as /v1/write returned it. Pass it back unchanged.",
+                    "additionalProperties": true
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "screenplay",
+                      "storyboard",
+                      "graph"
+                    ]
+                  }
+                },
+                "required": [
+                  "script",
+                  "format"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "One key, the format asked for",
+                  "properties": {
+                    "screenplay": {
+                      "type": "string"
+                    },
+                    "storyboard": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "graph": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or wrong"
+          }
+        }
+      }
+    },
+    "/v1/check": {
+      "post": {
+        "operationId": "checkScript",
+        "summary": "Check a script against its brief",
+        "description": "Use this to check that a script still holds against its brief, and to summarise it.",
+        "x-openai-isConsequential": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "script": {
+                    "type": "object",
+                    "description": "A script as /v1/write returned it. Pass it back unchanged.",
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "script"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or wrong"
+          }
+        }
+      }
+    },
+    "/v1/models": {
+      "get": {
+        "operationId": "listModels",
+        "summary": "Model prefixes this server knows",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

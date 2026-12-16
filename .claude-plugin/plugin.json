@@ -1,0 +1,35 @@
+{
+  "name": "tracescript",
+  "displayName": "tracescript",
+  "version": "0.1.0",
+  "description": "A chronological, non-linear story script writer: plan, write, graph and render comic and manga scripts that keep their timeline.",
+  "author": {"name": "mastersubhajit", "url": "https://github.com/mastersubhajit"},
+  "homepage": "https://github.com/mastersubhajit/tracescript#readme",
+  "repository": "https://github.com/mastersubhajit/tracescript",
+  "license": "Apache-2.0",
+  "keywords": ["comics", "manga", "screenplay", "storyboard", "non-linear", "timeline"],
+  "mcpServers": {
+    "tracescript": {
+      "command": "uv",
+      "args": ["run", "--quiet", "--directory", "${CLAUDE_PLUGIN_ROOT}", "--extra", "mcp", "tracescript", "mcp"],
+      "env": {
+        "TRACESCRIPT_MODEL": "${user_config.model}",
+        "OPENAI_API_KEY": "${user_config.openai_api_key}",
+        "GEMINI_API_KEY": "${user_config.gemini_api_key}",
+        "ANTHROPIC_API_KEY": "${user_config.anthropic_api_key}"
+      }
+    }
+  },
+  "userConfig": {
+    "model": {
+      "type": "string",
+      "title": "Model",
+      "description": "The model scripts are written with, as prefix:name, e.g. ollama:gemma3, gemini:gemini-2.5-flash, openai:gpt-4.1-mini or anthropic:claude-sonnet-4-5",
+      "default": "ollama:gemma3",
+      "required": true
+    },
+    "openai_api_key": {"type": "string", "title": "OpenAI API key", "description": "Only for openai: models", "sensitive": true},
+    "gemini_api_key": {"type": "string", "title": "Gemini API key", "description": "Only for gemini: models", "sensitive": true},
+    "anthropic_api_key": {"type": "string", "title": "Anthropic API key", "description": "Only for anthropic: models", "sensitive": true}
+  }
+}
