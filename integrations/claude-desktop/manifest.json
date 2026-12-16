@@ -1,0 +1,54 @@
+{
+  "manifest_version": "0.4",
+  "name": "tracescript",
+  "display_name": "tracescript",
+  "version": "0.1.0",
+  "description": "A chronological, non-linear story script writer for comics and manga.",
+  "long_description": "Plan a story's timeline, write it as a paged comic or manga script, and read it back as a screenplay, a storyboard or a story-time graph. Flashbacks, flash-forwards, parallel scenes, dreams and loops are planned per panel, and every panel is linked to the earlier one it follows. Scripts are written with the model you choose: a local Ollama model, or Gemini, OpenAI or Claude with your own key.",
+  "author": {"name": "mastersubhajit", "url": "https://github.com/mastersubhajit"},
+  "repository": {"type": "git", "url": "https://github.com/mastersubhajit/tracescript.git"},
+  "homepage": "https://github.com/mastersubhajit/tracescript",
+  "documentation": "https://github.com/mastersubhajit/tracescript/blob/main/docs/integrations.md",
+  "support": "https://github.com/mastersubhajit/tracescript/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "uv",
+    "entry_point": "src/tracescript/mcp_server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--quiet", "--directory", "${__dirname}", "--extra", "mcp", "tracescript", "mcp"],
+      "env": {
+        "TRACESCRIPT_MODEL": "${user_config.model}",
+        "OPENAI_API_KEY": "${user_config.openai_api_key}",
+        "GEMINI_API_KEY": "${user_config.gemini_api_key}",
+        "ANTHROPIC_API_KEY": "${user_config.anthropic_api_key}"
+      }
+    }
+  },
+  "tools": [
+    {"name": "plan_story", "description": "Read the story times, anchors and page count of a brief, without a model"},
+    {"name": "write_script", "description": "Write a brief or screenplay as a paged comic or manga script that keeps its timeline"},
+    {"name": "story_graph", "description": "The script's panels and the time relations between them"},
+    {"name": "render_script", "description": "Render a script as a screenplay, storyboard or story-time graph"},
+    {"name": "check_script", "description": "Check a script against its brief and summarise it"},
+    {"name": "list_models", "description": "Model prefixes this install knows"}
+  ],
+  "user_config": {
+    "model": {
+      "type": "string",
+      "title": "Model",
+      "description": "prefix:name, e.g. ollama:gemma3, gemini:gemini-2.5-flash, openai:gpt-4.1-mini or anthropic:claude-sonnet-4-5",
+      "default": "ollama:gemma3",
+      "required": true
+    },
+    "openai_api_key": {"type": "string", "title": "OpenAI API key", "description": "Only for openai: models", "sensitive": true, "required": false},
+    "gemini_api_key": {"type": "string", "title": "Gemini API key", "description": "Only for gemini: models", "sensitive": true, "required": false},
+    "anthropic_api_key": {"type": "string", "title": "Anthropic API key", "description": "Only for anthropic: models", "sensitive": true, "required": false}
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {"python": ">=3.10"}
+  },
+  "keywords": ["comics", "manga", "screenplay", "storyboard", "non-linear", "timeline"],
+  "license": "Apache-2.0"
+}

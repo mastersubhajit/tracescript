@@ -94,7 +94,7 @@ def test_http_api_writes_plans_renders_and_checks(http):
     assert status == 200 and body['graph']['nodes']
     assert call('/v1/plan', {'brief': TIMED})[1]['quotes'] == ['You knew.']
     status, board = call('/v1/render', {'script': body['script'], 'format': 'storyboard'})
-    assert status == 200 and board == tracescript.to_storyboard(body['script'])
+    assert status == 200 and board == {'storyboard': tracescript.to_storyboard(body['script'])}
     assert call('/v1/check', {'script': body['script']})[1]['ok']
     assert call('/v1/write', {'pages': 1})[0] == 400
     assert call('/v1/write', {'brief': BRIEF, 'temperature': 3})[0] == 400

@@ -32,6 +32,7 @@
 - [Python API](#python-api)
 - [HTTP API](#http-api)
 - [MCP Server](#mcp-server)
+- [Use It in AI Assistants](#use-it-in-ai-assistants)
 - [Benchmark](#benchmark)
 - [Limitations](#limitations)
 - [Contributing](#contributing)
@@ -54,7 +55,7 @@ That timeline is a graph you can read: panels in reading order, each placed in s
 4. **Built to be drawn.** Each panel has shot, camera angle, setting, time of day, light, mood, effects, transition and acting; each line has a balloon style; sound effects say what makes the sound.
 5. **Comic and manga craft.** Panel count follows the pacing of each page, with polyptychs and splash pages; manga reads right to left.
 6. **Faithful to your text.** Your quoted lines appear exactly once and every part of the brief is used. Each line is marked `verbatim`, `adapted` or `invented`, with character positions into your text, so you can see what the model added.
-7. **Use it anywhere.** A Python library, a command line, a JSON HTTP API and an MCP server for assistants.
+7. **Use it anywhere.** A Python library, a command line, a JSON HTTP API and an MCP server, with ready plugins for Claude, ChatGPT and Gemini.
 8. **Your model.** Local (Ollama, Transformers) or hosted (OpenAI-compatible, Gemini, Claude), or your own plugin.
 
 ## Live Demo
@@ -125,7 +126,7 @@ tracescript mcp --model ollama:gemma3            # MCP server for assistants
 pip install tracescript                  # core, no dependencies
 pip install "tracescript[hf]"            # local Transformers checkpoints
 pip install "tracescript[anthropic]"     # Claude
-pip install "tracescript[mcp]"           # the MCP server
+pip install "tracescript[mcp]"           # the MCP server, local or remote
 ```
 
 From a clone, for development:
@@ -246,9 +247,10 @@ curl -s localhost:8765/v1/write -d '{"brief": "Mei finds a letter. Ten years ear
 |---|---|---|
 | `POST /v1/write` | `brief`, and any of `medium`, `pages`, `characters`, `structure`, `paces`, `descriptions`, `drafts`, `polish`, `format` | `{"script"}`, plus the chosen `format` |
 | `POST /v1/plan` | `brief` | anchors, story times, page count |
-| `POST /v1/render` | `script`, `format` (`screenplay`, `storyboard`, `graph`) | the rendering |
+| `POST /v1/render` | `script`, `format` (`screenplay`, `storyboard`, `graph`) | `{format: rendering}` |
 | `POST /v1/check` | `script` | `{"ok", "problems", "report"}` |
 | `GET /v1/models` | | known model prefixes |
+| `GET /openapi.json` | | this API as OpenAPI 3.1 (set `TRACESCRIPT_PUBLIC_URL` to the address clients use) |
 | `GET /health` | | version |
 
 It listens on `127.0.0.1` by default and writes with the server's own model. Set `TRACESCRIPT_API_TOKEN` to require `Authorization: Bearer <token>`; it is required before listening on any other address. `--allow-any-model` lets a request name its own `model`. Briefs are not logged.
@@ -277,6 +279,20 @@ or Claude Code: `claude mcp add tracescript -- tracescript mcp --model ollama:ge
 | `list_models` | no | model prefixes and the server's model |
 
 It runs over stdio by default; `--transport streamable-http --port 8766` serves it over HTTP on `127.0.0.1`.
+
+## Use It in AI Assistants
+
+| Platform | Add tracescript |
+|---|---|
+| Claude Desktop | one-click extension: `python scripts/build_mcpb.py`, then open `dist/tracescript-0.1.0.mcpb` |
+| Claude Code | `claude plugin marketplace add mastersubhajit/tracescript` then `claude plugin install tracescript@tracescript` |
+| Gemini CLI | `gemini extensions install https://github.com/mastersubhajit/tracescript` |
+| ChatGPT | custom MCP server at `https://YOUR-HOST/mcp?key=<token>`, or a GPT Action from `/openapi.json` |
+| Claude on the web, Gemini app | custom connector or custom app at the same MCP URL |
+| OpenAI and Gemini APIs | remote MCP tool, or an MCP session in `google-genai` |
+| Cursor, VS Code, Windsurf | the `mcpServers` entry above |
+
+The web apps need tracescript on a server with HTTPS: `tracescript mcp --transport streamable-http --host 0.0.0.0` with `TRACESCRIPT_MCP_TOKEN` set, or the `Dockerfile`. Step-by-step setup for each platform is in [docs/integrations.md](https://github.com/mastersubhajit/tracescript/blob/main/docs/integrations.md), and the API's OpenAPI description is [docs/openapi.json](https://github.com/mastersubhajit/tracescript/blob/main/docs/openapi.json).
 
 ## Benchmark
 

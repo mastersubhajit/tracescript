@@ -2,9 +2,10 @@
 
     POST /v1/write     {"brief", "model"?, "medium"?, "pages"?, "characters"?, "structure"?, "format"?, ...} -> {"script"} or the format
     POST /v1/plan      {"brief"}                    -> anchors, story times and the default page count (no model)
-    POST /v1/render    {"script", "format"}         -> screenplay, storyboard or graph (no model)
+    POST /v1/render    {"script", "format"}         -> {format: screenplay, storyboard or graph} (no model)
     POST /v1/check     {"script"}                   -> {"ok", "problems", "report"} (no model)
     GET  /v1/models                                 -> the model prefixes this install knows
+    GET  /openapi.json                              -> this API as OpenAPI 3.1, for ChatGPT GPT Actions, Gemini and others
     GET  /health
 
 It listens on 127.0.0.1 unless told otherwise. Set TRACESCRIPT_API_TOKEN to require "Authorization: Bearer <token>". The
@@ -19,8 +20,60 @@ import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from tracescript import __version__, api
+from tracescript.scriptwriter import STRUCTURES as _STRUCTURES
 
 MAX_BODY = 2_000_000
+
+_SCRIPT = {'type': 'object', 'description': 'A script as /v1/write returned it. Pass it back unchanged.', 'additionalProperties': True}
+
+
+def openapi(url: str = 'https://YOUR-HOST') -> dict:
+    """This API as an OpenAPI 3.1 document. ChatGPT GPT Actions, Gemini and most agent frameworks import it as tools."""
+    def post(op, summary, about, body, required, returns):
+        return {'post': {'operationId': op, 'summary': summary, 'description': about, 'x-openai-isConsequential': False,
+                         'requestBody': {'required': True, 'content': {'application/json': {'schema': {
+                             'type': 'object', 'properties': body, 'required': required}}}},
+                         'responses': {'200': {'description': 'OK', 'content': {'application/json': {'schema': returns}}},
+                                       '400': {'description': 'A field is missing or wrong'}}}}
+    brief = {'type': 'string', 'description': 'A few sentences or a screenplay. Lines in quotes are kept word for word.'}
+    obj = {'type': 'object', 'additionalProperties': True}
+    return {
+        'openapi': '3.1.0',
+        'info': {'title': 'tracescript', 'version': __version__,
+                 'description': 'A chronological, non-linear story script writer: turns a brief into a paged comic or manga '
+                                'script whose panels keep their place in story time.'},
+        'servers': [{'url': url}],
+        'components': {'securitySchemes': {'bearer': {'type': 'http', 'scheme': 'bearer'}}},
+        'security': [{'bearer': []}],
+        'paths': {
+            '/v1/write': post('writeScript', 'Write a comic or manga script from a brief',
+                              'Use this to write a story as a paged script that keeps its timeline (flashbacks, flash-forwards, '
+                              'parallel scenes, dreams, loops). Leave pages and characters out to let tracescript choose.',
+                              {'brief': brief, 'medium': {'type': 'string', 'enum': ['manga', 'comic']},
+                               'pages': {'type': 'integer', 'minimum': 1}, 'characters': {'type': 'array', 'items': {'type': 'string'}},
+                               'structure': {'type': 'string', 'enum': list(_STRUCTURES)},
+                               'descriptions': {'type': 'object', 'additionalProperties': {'type': 'string'},
+                                                'description': 'How each named character looks and behaves'},
+                               'format': {'type': 'string', 'enum': list(api.FORMATS),
+                                          'description': 'Also return the script in this form'}},
+                              ['brief'], {'type': 'object', 'properties': {'script': _SCRIPT, 'screenplay': {'type': 'string'},
+                                                                           'storyboard': obj, 'graph': obj}}),
+            '/v1/plan': post('planStory', 'Read the story times in a brief, without a model',
+                             'Use this first to see which story times (now, past, future, meanwhile, dream, loop) a brief moves '
+                             'through, its anchors and the default page count.', {'brief': brief}, ['brief'], obj),
+            '/v1/render': post('renderScript', 'Render a script as a screenplay, storyboard or story-time graph',
+                               'Use this to turn a script from writeScript into readable screenplay text, a storyboard for an '
+                               'image pipeline, or the story-time graph.',
+                               {'script': _SCRIPT, 'format': {'type': 'string', 'enum': ['screenplay', 'storyboard', 'graph']}},
+                               ['script', 'format'], {'type': 'object', 'description': 'One key, the format asked for',
+                                                      'properties': {'screenplay': {'type': 'string'}, 'storyboard': obj, 'graph': obj}}),
+            '/v1/check': post('checkScript', 'Check a script against its brief',
+                              'Use this to check that a script still holds against its brief, and to summarise it.',
+                              {'script': _SCRIPT}, ['script'], obj),
+            '/v1/models': {'get': {'operationId': 'listModels', 'summary': 'Model prefixes this server knows',
+                                   'responses': {'200': {'description': 'OK', 'content': {'application/json': {'schema': obj}}}}}},
+        },
+    }
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -28,6 +81,7 @@ class Handler(BaseHTTPRequestHandler):
     model = None                   # set by make_server
     allow_any_model = False
     token = ''
+    public_url = ''               # TRACESCRIPT_PUBLIC_URL: the https address clients see, for openapi.json
 
     def log_message(self, format, *args):          # briefs are the user's: keep them out of logs
         pass
@@ -49,6 +103,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == '/health':
             return self._send(200, {'ok': True, 'version': __version__})
+        if self.path == '/openapi.json':
+            return self._send(200, openapi(self.public_url or f'http://{self.headers.get("Host", "127.0.0.1")}'))
         if not self._allowed():
             return self._send(401, {'error': 'missing or wrong bearer token'})
         if self.path == '/v1/models':
@@ -66,7 +122,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body, dict):
                 raise ValueError('the body must be a JSON object')
             route = {'/v1/write': self._write, '/v1/plan': lambda b: api.plan(b['brief']),
-                     '/v1/render': lambda b: api.render(b['script'], b.get('format', 'screenplay')),
+                     '/v1/render': lambda b: {b.get('format', 'screenplay'): api.render(b['script'], b.get('format', 'screenplay'))},
                      '/v1/check': lambda b: api.check(b['script'])}.get(self.path)
             if route is None:
                 return self._send(404, {'error': 'not found'})
@@ -91,7 +147,8 @@ class Handler(BaseHTTPRequestHandler):
 
 def make_server(host: str = '127.0.0.1', port: int = 8765, model=None, allow_any_model: bool = False) -> ThreadingHTTPServer:
     handler = type('BoundHandler', (Handler,), {'model': model, 'allow_any_model': allow_any_model,
-                                                'token': os.environ.get('TRACESCRIPT_API_TOKEN', '')})
+                                                'token': os.environ.get('TRACESCRIPT_API_TOKEN', ''),
+                                                'public_url': os.environ.get('TRACESCRIPT_PUBLIC_URL', '').rstrip('/')})
     return ThreadingHTTPServer((host, port), handler)
 
 

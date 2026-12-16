@@ -3,3 +3,7 @@ include CHANGELOG.md CITATION.cff
 recursive-include scripts *.py
 recursive-include examples *.jsonl *.md
 recursive-include benchmarks *.jsonl *.md
+# The assistant integrations, so their tests run from the sdist too.
+include gemini-extension.json GEMINI.md Dockerfile docs/openapi.json
+recursive-include .claude-plugin *.json
+recursive-include integrations *.json *.png
