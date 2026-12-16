@@ -1,7 +1,8 @@
 name: publish
 on:
   release:
-    types: [published]
+    types: [published]          # a GitHub release uploads to PyPI
+  workflow_dispatch:            # a manual run uploads to TestPyPI, as a dry run
 permissions:
   contents: read
 jobs:
@@ -12,12 +13,32 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e ".[test]" build twine && pytest -q && python -m build && twine check dist/*
+      - run: pip install -e ".[test,release]" && pytest -q
+      - run: python -m build && twine check --strict dist/*
+      - name: The tag matches the package version
+        if: github.event_name == 'release'
+        run: test "${GITHUB_REF_NAME#v}" = "$(python -c 'import tracescript; print(tracescript.__version__)')"
       - uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/
-  upload:
+  testpypi:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+  pypi:
+    if: github.event_name == 'release'
     needs: build
     runs-on: ubuntu-latest
     environment: pypi

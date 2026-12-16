@@ -1,0 +1,5 @@
+# The sdist carries what its tests need, plus the changelog and citation. Docs images stay on GitHub.
+include CHANGELOG.md CITATION.cff
+recursive-include scripts *.py
+recursive-include examples *.jsonl *.md
+recursive-include benchmarks *.jsonl *.md
