@@ -31,6 +31,7 @@
     {"name": "story_graph", "description": "The script's panels and the time relations between them"},
     {"name": "render_script", "description": "Render a script as a screenplay, storyboard or story-time graph"},
     {"name": "check_script", "description": "Check a script against its brief and summarise it"},
+    {"name": "check_page", "description": "Read a drawn page back against its script from a detector's boxes"},
     {"name": "list_models", "description": "Model prefixes this install knows"}
   ],
   "user_config": {

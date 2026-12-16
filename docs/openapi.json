@@ -283,6 +283,68 @@
         }
       }
     },
+    "/v1/check_page": {
+      "post": {
+        "operationId": "checkPage",
+        "summary": "Read a drawn page back against its script",
+        "description": "Use this after a page is drawn: give the boxes a detector found and get panel, cast, lettering and shot checks per panel, a score and the problems.",
+        "x-openai-isConsequential": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "script": {
+                    "type": "object",
+                    "description": "A script as /v1/write returned it. Pass it back unchanged.",
+                    "additionalProperties": true
+                  },
+                  "detections": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "size": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "lettered": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "script",
+                  "detections"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or wrong"
+          }
+        }
+      }
+    },
     "/v1/models": {
       "get": {
         "operationId": "listModels",
