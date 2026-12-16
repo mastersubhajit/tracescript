@@ -397,6 +397,20 @@ def later_words(anchors: list[dict], later: list[str], known: list[str]) -> set[
     return words(later) - words([a['id'] for a in anchors if a['id'] not in later]) - set(known)
 
 
+def drop_repeats(page: dict, earlier: list[dict]) -> None:
+    """The last resort for a page: a line of the model's own that was already said is removed and counted, not asked for again."""
+    said = {tuple(_tokens(x.get('text', ''))) for panel in earlier for x in panel.get('dialogue') or []}
+    removed = page.setdefault('removed', [])
+    for panel in page.get('panels') or []:
+        for x in list(panel.get('dialogue') or []):
+            words = tuple(_tokens(x.get('text', '')))
+            if x.get('source') != 'verbatim' and len(words) >= 3:
+                if words in said:
+                    panel['dialogue'].remove(x)
+                    removed.append(x.get('text'))
+                said.add(words)
+
+
 def check_talk(reply: dict, anchors: list[dict], wanted: list[str], medium: Medium, low: int, characters: list[str],
                ahead: set[str] = frozenset(), before: list[dict] = ()) -> list[str]:
     """The conversation of one page, before it has panels. The same provenance rules as on the finished page."""
@@ -971,10 +985,15 @@ def write_script(brief: str, generator, *, medium: str, pages: int | None = None
                          + '. In each panel give "lines": the numbers spoken there, in order, and draw who is speaking. In "dialogue" '
                          'write only sound words (sfx) and on-screen text. Show what happens while they speak.')
 
-        def judge(reply, wanted=wanted, order=order, before=before, splash=splash, pace=pace, conversation=conversation):
+        strip = []                                          # filled for the last try only
+
+        def judge(reply, strip=strip, wanted=wanted, order=order, before=before, splash=splash, pace=pace, conversation=conversation):
             if conversation:
                 _join_parts(reply, list(order))
                 place_lines(reply, conversation, style)
+            if strip:
+                _join_parts(reply, list(order))
+                drop_repeats(reply, shown + [x for p in written for x in p['panels']])
             return check_page(reply, wanted, anchors, style, characters, order, before,
                               shown + [x for p in written for x in p['panels']], splash, pace)
         def stage_page():
@@ -1000,11 +1019,17 @@ def write_script(brief: str, generator, *, medium: str, pages: int | None = None
         try:
             page = stage_page()
         except ValueError:
-            if not conversation:
-                raise
-            conversation.clear()                            # the judge and the schema now expect the page's own dialogue
-            del notes[-1]
-            page = stage_page()
+            if conversation:
+                conversation.clear()                        # the judge and the schema now expect the page's own dialogue
+                del notes[-1]
+                try:
+                    page = stage_page()
+                except ValueError:
+                    strip.append(True)
+                    page = stage_page()
+            else:
+                strip.append(True)
+                page = stage_page()
         if splash:
             page['panels'][0]['size'] = 'large'
         written.append({'beat': beats[n - 1], 'views': views, 'anchors': wanted, 'times': order, 'splash': splash, 'pace': pace, 'removed': page['removed'],
