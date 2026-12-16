@@ -25,6 +25,7 @@ The model that writes the script is yours to choose (`ollama:gemma3`, `gemini:ge
 | [Claude on the web and mobile](#claude-on-the-web) | custom connector | a remote server |
 | [Gemini app](#gemini-app) | custom app (MCP) | a remote server |
 | [OpenAI and Gemini APIs](#from-the-openai-and-gemini-apis) | remote MCP tool, or an MCP session | a remote server, or your computer |
+| Mistral Le Chat, Open WebUI, LM Studio, Zed, Cline, Goose, LangChain, DeepSeek, Grok and more | see [platforms.md](platforms.md) | either |
 
 The local routes need [uv](https://docs.astral.sh/uv/), which installs tracescript's dependencies on first start (the
 first start can take a minute). While the GitHub repository is private, only people who can read it can install from it.
