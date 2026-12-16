@@ -126,7 +126,7 @@ def test_mcp_server_lists_its_tools_and_writes(script):
 
     async def go():
         names = {tool.name for tool in await mcp.list_tools()}
-        assert names == {'plan_story', 'write_script', 'story_graph', 'render_script', 'check_script', 'list_models'}
+        assert names == {'plan_story', 'write_script', 'story_graph', 'render_script', 'check_script', 'check_page', 'list_models'}
         written = await mcp.call_tool('write_script', {'brief': BRIEF, 'pages': 1, 'characters': ['mei'], 'output': 'graph'})
         return written
     result = anyio.run(go)

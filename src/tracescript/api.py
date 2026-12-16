@@ -10,7 +10,7 @@ and the MCP server all call these, so the three never disagree.
 """
 from __future__ import annotations
 
-from tracescript import scriptkit, scriptwriter
+from tracescript import scriptkit, scriptwriter, vision
 
 FORMATS = ('script', 'screenplay', 'storyboard', 'graph')
 _PLANNING = ('pages', 'characters', 'medium', 'structure', 'paces', 'descriptions')
@@ -58,6 +58,11 @@ def check(script: dict) -> dict:
     """verify() and report() together: whether the script still holds against its brief, and what it is made of."""
     problems = scriptkit.verify(script)
     return {'ok': not problems, 'problems': problems, 'report': scriptwriter.report(script)}
+
+
+def check_page(script: dict, detections: dict, page: int = 1, size=None, lettered: bool = False) -> dict:
+    """vision.check_page: a drawn page read back against its script, from any detector's boxes."""
+    return vision.check_page(script, detections, page=page, size=size, lettered=lettered)
 
 
 def models() -> list[str]:

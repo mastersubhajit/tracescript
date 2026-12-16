@@ -62,6 +62,18 @@ TOOLS = [
      'description': 'Check that a script still holds against its brief, and summarise it: pages, panels, story times, '
                     'lines kept word for word.',
      'parameters': {'type': 'object', 'properties': {'script': _SCRIPT}, 'required': ['script']}},
+    {'name': 'check_page', 'read_only': True,
+     'description': 'Use this after a page is drawn to read it back against its script: give the boxes a detector found '
+                    '(panel, character, balloon, text, face; pixels with size, or 0..1) and get panel, cast, lettering and '
+                    'shot checks per panel, a score and the problems.',
+     'parameters': {'type': 'object', 'properties': {
+         'script': _SCRIPT,
+         'detections': {'type': 'object', 'description': 'Class name -> list of [x0, y0, x1, y1] boxes',
+                        'additionalProperties': {'type': 'array', 'items': {'type': 'array', 'items': {'type': 'number'}}}},
+         'page': {'type': 'integer', 'minimum': 1, 'description': 'Page number, from 1'},
+         'size': {'type': 'array', 'items': {'type': 'number'}, 'description': '[width, height] when boxes are in pixels'},
+         'lettered': {'type': 'boolean', 'description': 'true when the page was drawn with its lettering'}},
+         'required': ['script', 'detections']}},
     {'name': 'list_models', 'read_only': True,
      'description': 'The model prefixes this install knows, and the model tracescript writes with.',
      'parameters': {'type': 'object', 'properties': {}}},
@@ -133,6 +145,10 @@ def call(name: str, arguments=None, model: str | None = None) -> dict:
             return {format: api.render(_script(args['script']), format)}
         if name == 'check_script':
             return api.check(_script(args['script']))
+        if name == 'check_page':
+            detections = json.loads(args['detections']) if isinstance(args['detections'], str) else args['detections']
+            return api.check_page(_script(args['script']), detections, page=int(args.get('page') or 1),
+                                  size=args.get('size'), lettered=bool(args.get('lettered')))
         return {'prefixes': api.models(), 'model': getattr(model, 'model_id', model), 'version': __version__}
     except KeyError as missing:
         raise ValueError(f'missing argument {missing}') from None
