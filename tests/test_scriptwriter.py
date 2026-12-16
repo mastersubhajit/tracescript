@@ -146,7 +146,7 @@ def test_a_page_is_not_told_to_write_a_quote_that_belongs_to_another():
     model, seen = fake_model(sw.extract_anchors(BRIEF), beats=beats)
     sw.write_script(BRIEF, model, medium='manga', pages=2, characters=['lily'])
     second = next(s for s in seen if 'Write page 2' in s)
-    assert 'You knew' not in second.split('STORY PLAN:')[1].split('LINES SO FAR')[0]
+    assert 'You knew' not in second.split('NEARBY BEATS:')[1].split('LINES SO FAR')[0]
     assert 'You knew' not in second.split('Write page 2:')[1].split('\n')[0]
 
 
@@ -241,7 +241,7 @@ def test_tiers_follow_panel_sizes():
 
 def test_a_page_is_several_new_pictures_and_no_line_is_written_twice():
     check = lambda panels, earlier=(): sw.check_page({'panels': panels}, [], [], sw.MEDIA['manga'], ['lily'], earlier=earlier)
-    assert any('at least 3' in e for e in check([beat(1)]))
+    assert any('this page takes 3' in e for e in check([beat(1)]))
     first = [panel((), line('The rain blurred her memory.'), picture='Panel 1: the window'), beat(1), beat(2)]
     assert check(first) == [] and first[0]['description'] == 'the window'          # the "Panel 1:" label is dropped
     again = [panel((), line('The rain blurred her memory.'), picture='the window'), beat(3), beat(4)]
@@ -367,3 +367,92 @@ def test_the_transformers_backend_generates_from_a_tiny_checkpoint_on_disk(tmp_p
 def test_on_a_page_with_one_story_time_an_unusable_when_means_that_time():
     page = {'panels': [panel(when='morning')]}
     assert sw.check_page(page, [], [], ONE['manga'], ['lily'], ['past']) == [] and page['panels'][0]['when'] == 'past'
+
+
+# ---- pacing, polyptychs and long books --------------------------------------------------------------------------------
+def test_panel_count_follows_the_pacing_of_the_page():
+    check = lambda count, pace: sw.check_page({'panels': [beat(i) for i in range(count)]}, [], [], sw.MEDIA['manga'], ['lily'], pace=pace)
+    for pace, fine, wrong in (('splash', 1, 2), ('calm', 2, 4), ('steady', 4, 2), ('rush', 7, 4)):
+        assert check(fine, pace) == [] and check(wrong, pace), pace
+    items = sw.page_schema(sw.MEDIA['comic'], [], ['lily'], ['now'], pace='rush')['properties']['panels']
+    assert (items['minItems'], items['maxItems']) == (5, 6)
+
+
+def polyptych(*speakers, silent=()):
+    panels = []
+    for i, speaker in enumerate(speakers):
+        p = panel((), *([] if i in silent else [line(f'I am the number {i} of us.', speaker=speaker)]), picture=f'sub {speaker} {i}')
+        p['characters'], p['polyptych'] = [{'id': speaker}], True
+        panels.append(p)
+    return panels
+
+
+
+def book_model():
+    """A stand-in that plans whatever pages it is asked for and writes three new panels per page."""
+    seen, count = [], itertools.count()
+
+    def generate(prompt):
+        seen.append(prompt['user'])
+        if 'Plan exactly' in prompt['user']:
+            wanted = prompt['schema']['properties']['pages']['maxItems']
+            return json.dumps({'pages': [{'beat': f'event {next(count)}', 'pace': 'steady'} for _ in range(wanted)]})
+        own = [a for a in ('a1', 'a2', 'a3', 'a4') if f'"id": "{a}"' in prompt['user'].split('ANCHORS FOR THIS PAGE')[1].split('\n')[0]]
+        first = panel(own, *([line('You knew. All along.', 'verbatim', 'a3')] if 'a3' in own else []))
+        return json.dumps({'panels': [first, panel(), panel()]})
+    return generate, seen
+
+
+def test_a_long_book_is_outlined_in_chunks_with_bounded_prompts_and_can_resume():
+    model, seen = book_model()
+    states = []
+    script = sw.write_script(BRIEF, model, medium='manga', pages=40, characters=['lily'],
+                             on_page=lambda state: states.append(json.loads(json.dumps(state))))
+    outlines = [s for s in seen if 'Plan exactly' in s]
+    pages = [s for s in seen if 'ANCHORS FOR THIS PAGE' in s]
+    assert len(outlines) == 5 and len(pages) == 40 and len(script['pages']) == 40
+    assert max(map(len, pages)) < 1.5 * len(pages[5]) and max(map(len, outlines)) < 2 * len(outlines[1])
+    model, again = book_model()
+    resumed = sw.write_script(BRIEF, model, medium='manga', pages=40, characters=['lily'], resume=states[29])
+    assert len(again) == 10 and len(resumed['pages']) == 40          # no outline again, only the ten missing pages
+
+
+# ---- art direction, balloons, screenplays -----------------------------------------------------------------------------
+SCREENPLAY = """INT. ATTIC - NIGHT
+Mei opens the trunk.
+MEI (whisper): You knew. All along.
+REN (off): I had to.
+SFX: CREAK
+CAPTION: Three days passed."""
+
+
+def test_a_screenplay_keeps_each_line_its_speaker_and_how_it_is_said():
+    anchors = sw.extract_anchors(SCREENPLAY)
+    quotes = [(a['text'], a['speaker'], a.get('kind_hint')) for a in anchors if a['kind'] == 'quote']
+    assert quotes == [('You knew. All along.', 'mei', 'whisper'), ('I had to.', 'ren', 'offpanel'), ('CREAK', 'sfx', 'sfx'),
+                      ('Three days passed.', 'narrator', 'caption')]
+    assert all(SCREENPLAY[a['start']:a['end']] == a['text'] for a in anchors)
+    page = {'panels': [panel((), line(t, speaker='ren')) for t, _, _ in quotes]}
+    sw.settle(page, anchors, [a['id'] for a in anchors], ['mei', 'ren'])
+    got = [(x['speaker'], x['kind']) for p in page['panels'] for x in p['dialogue']]
+    assert got == [('mei', 'whisper'), ('ren', 'offpanel'), ('narrator', 'sfx'), ('narrator', 'caption')]
+    assert [a['kind'] for a in sw.extract_anchors('Note: bring the key.')] == ['requirement']
+
+
+def test_art_direction_is_defaulted_described_and_drawn_into_the_prompt():
+    p = panel((), line('CREAK', kind='sfx'))
+    p.update(camera='sideways', location='attic', time_of_day='night', effects=['rain', 'rain', 'nonsense'], mood='tense')
+    page = {'panels': [p]}
+    assert sw.check_page(page, [], [], ONE['manga'], ['lily']) == []
+    got = page['panels'][0]
+    assert (got['camera'], got['effects'], got['transition']) == ('eye_level', ['rain'], 'action')
+    assert got['dialogue'][0]['style'] == 'soft' and 'attic. night' in sw.art_prompt(got) and 'CREAK' not in sw.art_prompt(got)
+    keys = sw.page_schema(sw.MEDIA['manga'], [], ['lily'])['properties']['panels']['items']['properties']
+    assert {'camera', 'transition', 'location', 'time_of_day', 'lighting', 'mood', 'effects'} <= set(keys)
+    for kind in ('weak', 'electronic', 'offpanel'):
+        assert sw.LETTERING[kind][1] in {'auto', 'oval', 'rounded', 'rectangle', 'cloud', 'burst', 'whisper'}
+
+
+def test_the_page_count_can_follow_the_story():
+    assert sw.suggest_pages(sw.extract_anchors(BRIEF)) == 1
+    assert sw.suggest_pages(sw.extract_anchors(' '.join(f'Thing {i} happens.' for i in range(14)))) == 5
