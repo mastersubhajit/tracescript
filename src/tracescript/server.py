@@ -8,7 +8,8 @@
     GET  /openapi.json                              -> this API as OpenAPI 3.1, for ChatGPT GPT Actions, Gemini and others
     GET  /health
 
-It listens on 127.0.0.1 unless told otherwise. Set TRACESCRIPT_API_TOKEN to require "Authorization: Bearer <token>". The
+It listens on 127.0.0.1 unless told otherwise. Set TRACESCRIPT_API_TOKEN to require "Authorization: Bearer <token>", or
+give --keys keys.json for per-user keys with monthly token budgets (tracescript.keys; GET /v1/usage shows the budget). The
 model a request may use is the server's (--model) unless the server was started with --allow-any-model, because a model id
 can point at a paid service or at a path on this machine.
 """
@@ -19,7 +20,7 @@ import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from tracescript import __version__, api
+from tracescript import __version__, api, keys
 from tracescript.scriptwriter import STRUCTURES as _STRUCTURES
 
 MAX_BODY = 2_000_000
@@ -81,6 +82,8 @@ class Handler(BaseHTTPRequestHandler):
     model = None                   # set by make_server
     allow_any_model = False
     token = ''
+    store = None                  # a tracescript.keys.KeyStore: per-user keys and budgets instead of the one token
+    account = None
     public_url = ''               # TRACESCRIPT_PUBLIC_URL: the https address clients see, for openapi.json
 
     def log_message(self, format, *args):          # briefs are the user's: keep them out of logs
@@ -95,25 +98,34 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def _allowed(self) -> bool:
+        route, _, query = self.path.partition('?')
+        self.route = route
+        given = keys.bearer(self.headers, query)
+        if self.store is not None:
+            self.account = self.store.verify(given)
+            keys.CURRENT.set(self.account)
+            return self.account is not None
         if not self.token:
             return True
-        given = self.headers.get('Authorization', '')
-        return hmac.compare_digest(given.encode(), f'Bearer {self.token}'.encode())
+        return bool(given) and hmac.compare_digest(given.encode(), self.token.encode())
 
     def do_GET(self):
-        if self.path == '/health':
+        self.route = self.path.partition('?')[0]
+        if self.route == '/health':
             return self._send(200, {'ok': True, 'version': __version__})
-        if self.path == '/openapi.json':
+        if self.route == '/openapi.json':
             return self._send(200, openapi(self.public_url or f'http://{self.headers.get("Host", "127.0.0.1")}'))
         if not self._allowed():
-            return self._send(401, {'error': 'missing or wrong bearer token'})
-        if self.path == '/v1/models':
+            return self._send(401, {'error': 'missing, wrong or revoked key'})
+        if self.route == '/v1/models':
             return self._send(200, {'prefixes': api.models(), 'default': self.model, 'any_model': self.allow_any_model})
+        if self.route == '/v1/usage' and self.store is not None:
+            return self._send(200, self.store.usage(self.account['user']))
         self._send(404, {'error': 'not found'})
 
     def do_POST(self):
         if not self._allowed():
-            return self._send(401, {'error': 'missing or wrong bearer token'})
+            return self._send(401, {'error': 'missing, wrong or revoked key'})
         length = int(self.headers.get('Content-Length') or 0)
         if length > MAX_BODY:
             return self._send(413, {'error': f'body over {MAX_BODY} bytes'})
@@ -123,10 +135,12 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError('the body must be a JSON object')
             route = {'/v1/write': self._write, '/v1/plan': lambda b: api.plan(b['brief']),
                      '/v1/render': lambda b: {b.get('format', 'screenplay'): api.render(b['script'], b.get('format', 'screenplay'))},
-                     '/v1/check': lambda b: api.check(b['script'])}.get(self.path)
+                     '/v1/check': lambda b: api.check(b['script'])}.get(self.route)
             if route is None:
                 return self._send(404, {'error': 'not found'})
             self._send(200, route(body))
+        except keys.QuotaExceeded as error:
+            self._send(429, {'error': str(error)})
         except KeyError as missing:
             self._send(400, {'error': f'missing field {missing}'})
         except (ValueError, TypeError, RuntimeError) as error:
@@ -138,24 +152,29 @@ class Handler(BaseHTTPRequestHandler):
         model = body.pop('model', None) or self.model
         if model is None:
             raise ValueError('no model: send "model", or start the server with --model')
-        if model != self.model and not self.allow_any_model:
+        if model != self.model and (not self.allow_any_model or self.store is not None):
             raise ValueError('this server only writes with its own model; leave "model" out')
+        if self.store is not None:
+            model = keys.metered(self.store, model, self.account)
         brief, format = body.pop('brief'), body.pop('format', 'script')
         script = api.write(brief, model, **body)
         return {'script': script} if format == 'script' else {'script': script, format: api.render(script, format)}
 
 
-def make_server(host: str = '127.0.0.1', port: int = 8765, model=None, allow_any_model: bool = False) -> ThreadingHTTPServer:
-    handler = type('BoundHandler', (Handler,), {'model': model, 'allow_any_model': allow_any_model,
+def make_server(host: str = '127.0.0.1', port: int = 8765, model=None, allow_any_model: bool = False,
+                store=None) -> ThreadingHTTPServer:
+    handler = type('BoundHandler', (Handler,), {'model': model, 'allow_any_model': allow_any_model, 'store': store,
                                                 'token': os.environ.get('TRACESCRIPT_API_TOKEN', ''),
                                                 'public_url': os.environ.get('TRACESCRIPT_PUBLIC_URL', '').rstrip('/')})
     return ThreadingHTTPServer((host, port), handler)
 
 
-def serve(host: str = '127.0.0.1', port: int = 8765, model=None, allow_any_model: bool = False) -> None:
-    if host not in ('127.0.0.1', 'localhost', '::1') and not os.environ.get('TRACESCRIPT_API_TOKEN'):
-        raise RuntimeError('set TRACESCRIPT_API_TOKEN before listening on a non-local address')
-    server = make_server(host, port, model, allow_any_model)
+def serve(host: str = '127.0.0.1', port: int = 8765, model=None, allow_any_model: bool = False,
+          keys_path: str | None = None) -> None:
+    store = keys.KeyStore(keys_path) if keys_path else None
+    if host not in ('127.0.0.1', 'localhost', '::1') and store is None and not os.environ.get('TRACESCRIPT_API_TOKEN'):
+        raise RuntimeError('set TRACESCRIPT_API_TOKEN, or give --keys, before listening on a non-local address')
+    server = make_server(host, port, model, allow_any_model, store)
     print(f'tracescript API on http://{host}:{server.server_address[1]}  (model: {model or "per request"})', flush=True)
     try:
         server.serve_forever()

@@ -1,6 +1,8 @@
 # Changelog
 ## 0.1.0 (unreleased)
 
+- Per-person API keys with monthly token budgets: `tracescript keys create|list|revoke|usage|limit` and `--keys keys.json` on `tracescript serve` and `tracescript mcp`. Keys are stored only as SHA-256 hashes; a revoked key stops working at once; a person over budget gets HTTP 429. `GET /v1/usage` shows the budget left. The Hugging Face Space uses the same store, so people can sign in there and make their own keys.
+- `hfapi:` provider for Hugging Face Inference Providers (`HF_TOKEN`).
 - `tracescript.tools`: the tools as function-calling schemas for OpenAI-compatible, Anthropic, Gemini, Responses and MCP shapes (`docs/tools/`), with `call()` to run them; `tracescript tools` and `tracescript call` on the command line. The MCP server now runs through the same code.
 - `tracescript mcp --transport sse` for clients that only speak the older SSE transport. Setup for Le Chat, Open WebUI, LibreChat, LM Studio, Zed, Continue, Goose, Codex, agent frameworks and any tool-calling model API in `docs/platforms.md`.
 - Plugins for AI assistants: a Claude Desktop extension (`scripts/build_mcpb.py`), a Claude Code plugin and marketplace, a Gemini CLI extension, and setup for ChatGPT, Claude on the web, the Gemini app and the OpenAI and Gemini APIs (`docs/integrations.md`).
