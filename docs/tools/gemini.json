@@ -133,6 +133,42 @@
       }
     },
     {
+      "name": "check_page",
+      "description": "Use this after a page is drawn to read it back against its script: give the boxes a detector found (panel, character, balloon, text, face; pixels with size, or 0..1) and get panel, cast, lettering and shot checks per panel, a score and the problems.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "script": {
+            "type": "object",
+            "description": "A script exactly as write_script returned it."
+          },
+          "detections": {
+            "type": "object",
+            "description": "Class name -> list of [x0, y0, x1, y1] boxes"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number, from 1"
+          },
+          "size": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "[width, height] when boxes are in pixels"
+          },
+          "lettered": {
+            "type": "boolean",
+            "description": "true when the page was drawn with its lettering"
+          }
+        },
+        "required": [
+          "script",
+          "detections"
+        ]
+      }
+    },
+    {
       "name": "list_models",
       "description": "The model prefixes this install knows, and the model tracescript writes with.",
       "parameters": {
