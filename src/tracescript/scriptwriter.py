@@ -42,6 +42,9 @@ EFFECTS = ('speed_lines', 'focus_lines', 'impact_frame', 'screentone_shadow', 's
            'anger_mark', 'sparkle', 'rain', 'snow', 'white_out')
 SFX_STYLES = ('soft', 'sharp', 'impact', 'rumble', 'ambient', 'electronic')
 SHOTS = ('establishing', 'wide', 'medium', 'close', 'extreme_close', 'insert')
+# The words a prompt opens with ("close shot, low angle"): one vocabulary for prompts and for the image model's training captions.
+SHOT_WORDS = {shot: f'{shot.replace("_", " ")} shot' for shot in SHOTS}
+CAMERA_WORDS = {camera: camera.replace('_', ' ') for camera in CAMERAS}
 SIZES = {'small': (2, 1.0), 'medium': (3, 1.3), 'large': (6, 2.0)}      # (share of a tier out of 6, tier height weight)
 SAME_MOMENT = 'same_moment'     # the instant of the panel before, from another view
 # A panel's story time is a label: now, past, past_2, ..., future, meanwhile, dream, loop_2, loop_3, ...
@@ -1096,11 +1099,19 @@ def tiers(sizes: list[str], groups: list | None = None) -> tuple[list[int], list
     return counts, weights
 
 
+def shot_phrase(shot: str | None, camera: str | None = None) -> str:
+    """'close shot, low angle': how a prompt names a framing, and the prefix a training caption gets for the same framing.
+    An unknown shot gives '' (say nothing rather than something wrong); an unknown camera is left out."""
+    if shot not in SHOT_WORDS:
+        return ''
+    return SHOT_WORDS[shot] + (f', {CAMERA_WORDS[camera]}' if camera in CAMERA_WORDS else '')
+
+
 def art_prompt(panel: dict) -> str:
     """One line describing the picture, for an artist or an image model. Lettering is left out: it is added afterwards."""
     say = lambda value: str(value or '').replace('_', ' ')
     acting = ', '.join(f'{c["id"]} {c["emotion"]}' for c in panel['characters'] if str(c.get('emotion') or '').strip())
-    parts = (f'{say(panel["shot"])} shot, {say(panel.get("camera") or "eye_level")}', panel['description'].rstrip('.'), acting,
+    parts = (shot_phrase(panel['shot'], panel.get('camera') or 'eye_level') or f'{say(panel["shot"])} shot', panel['description'].rstrip('.'), acting,
              panel.get('location'), say(panel.get('time_of_day')).replace('unspecified', ''), panel.get('lighting'), panel.get('mood'),
              ', '.join(say(x) for x in panel.get('effects', [])))
     return '. '.join(str(p) for p in parts if p) + '.'

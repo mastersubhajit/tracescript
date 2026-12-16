@@ -8,14 +8,14 @@ import tracescript
 from tracescript import server
 
 ROOT = Path(__file__).resolve().parent.parent
-TOOLS = {'plan_story', 'write_script', 'story_graph', 'render_script', 'check_script', 'list_models'}
+TOOLS = {'plan_story', 'write_script', 'story_graph', 'render_script', 'check_script', 'check_page', 'list_models'}
 
 
 def test_openapi_lists_every_route_with_an_operation_id():
     spec = server.openapi('https://example.org')
     assert spec['openapi'].startswith('3.1') and spec['servers'] == [{'url': 'https://example.org'}]
     ops = {op['operationId'] for path in spec['paths'].values() for op in path.values()}
-    assert ops == {'writeScript', 'planStory', 'renderScript', 'checkScript', 'listModels'}
+    assert ops == {'writeScript', 'planStory', 'renderScript', 'checkScript', 'checkPage', 'listModels'}
     committed = json.loads((ROOT / 'docs' / 'openapi.json').read_text())
     assert committed == server.openapi(), 'docs/openapi.json is stale: regenerate it from tracescript.server.openapi()'
 

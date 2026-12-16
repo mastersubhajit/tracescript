@@ -76,6 +76,14 @@ def build(model: str | None = None):
         return tools.call('check_script', {'script': script})
 
     @server.tool(annotations=reads)
+    def check_page(script: dict | str, detections: dict, page: int = 1, size: list[float] | None = None,
+                   lettered: bool = False) -> dict:
+        """Read a drawn page back against its script from a detector's boxes (panel, character, balloon, text, face):
+        panel, cast, lettering and shot checks per panel, a score and the problems."""
+        return tools.call('check_page', {'script': script, 'detections': detections, 'page': page, 'size': size,
+                                         'lettered': lettered})
+
+    @server.tool(annotations=reads)
     def list_models() -> dict:
         """The model prefixes this install knows and the model this server writes with."""
         return tools.call('list_models', {}, model)

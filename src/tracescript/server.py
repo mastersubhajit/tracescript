@@ -4,6 +4,7 @@
     POST /v1/plan      {"brief"}                    -> anchors, story times and the default page count (no model)
     POST /v1/render    {"script", "format"}         -> {format: screenplay, storyboard or graph} (no model)
     POST /v1/check     {"script"}                   -> {"ok", "problems", "report"} (no model)
+    POST /v1/check_page {"script", "detections", "page"?, "size"?, "lettered"?} -> a drawn page read back (no model)
     GET  /v1/models                                 -> the model prefixes this install knows
     GET  /openapi.json                              -> this API as OpenAPI 3.1, for ChatGPT GPT Actions, Gemini and others
     GET  /health
@@ -71,6 +72,12 @@ def openapi(url: str = 'https://YOUR-HOST') -> dict:
             '/v1/check': post('checkScript', 'Check a script against its brief',
                               'Use this to check that a script still holds against its brief, and to summarise it.',
                               {'script': _SCRIPT}, ['script'], obj),
+            '/v1/check_page': post('checkPage', 'Read a drawn page back against its script',
+                                   'Use this after a page is drawn: give the boxes a detector found and get panel, cast, '
+                                   'lettering and shot checks per panel, a score and the problems.',
+                                   {'script': _SCRIPT, 'detections': obj, 'page': {'type': 'integer', 'minimum': 1},
+                                    'size': {'type': 'array', 'items': {'type': 'number'}}, 'lettered': {'type': 'boolean'}},
+                                   ['script', 'detections'], obj),
             '/v1/models': {'get': {'operationId': 'listModels', 'summary': 'Model prefixes this server knows',
                                    'responses': {'200': {'description': 'OK', 'content': {'application/json': {'schema': obj}}}}}},
         },
@@ -135,7 +142,9 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError('the body must be a JSON object')
             route = {'/v1/write': self._write, '/v1/plan': lambda b: api.plan(b['brief']),
                      '/v1/render': lambda b: {b.get('format', 'screenplay'): api.render(b['script'], b.get('format', 'screenplay'))},
-                     '/v1/check': lambda b: api.check(b['script'])}.get(self.route)
+                     '/v1/check': lambda b: api.check(b['script']),
+                     '/v1/check_page': lambda b: api.check_page(b['script'], b['detections'], page=int(b.get('page') or 1),
+                                                                size=b.get('size'), lettered=bool(b.get('lettered')))}.get(self.route)
             if route is None:
                 return self._send(404, {'error': 'not found'})
             self._send(200, route(body))
