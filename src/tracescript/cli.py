@@ -1,0 +1,60 @@
+"""Command line: tracescript write | verify | draw."""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from tracescript import render, scriptkit, scriptwriter
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(prog='tracescript', description='Traceable comic and manga scripts from your text.')
+    commands = parser.add_subparsers(dest='command', required=True)
+    write = commands.add_parser('write', help='write a script from a brief or a screenplay')
+    write.add_argument('input', help='a text file, or - for standard input')
+    write.add_argument('--model', required=True, help='ollama:NAME, hf:PATH, openai:NAME, gemini:NAME or anthropic:NAME')
+    write.add_argument('--medium', choices=sorted(scriptwriter.MEDIA), default='manga')
+    write.add_argument('--pages', type=int, help='default: follows the length of the story')
+    write.add_argument('--characters', required=True, help='comma separated names')
+    write.add_argument('--describe', action='append', default=[], metavar='NAME=LOOKS', help='how a character looks and behaves')
+    write.add_argument('--structure', choices=scriptwriter.STRUCTURES, default='auto')
+    write.add_argument('--drafts', type=int, default=1)
+    write.add_argument('--out', type=Path, default=Path('script'), help='output folder')
+    for name, about in (('verify', 'check a saved script against its brief'), ('draw', 'draw page thumbnails of a saved script')):
+        command = commands.add_parser(name, help=about)
+        command.add_argument('scripts', type=Path, help='a scripts.jsonl file')
+        if name == 'draw':
+            command.add_argument('--out', type=Path, default=Path('pages'))
+    args = parser.parse_args(argv)
+
+    try:
+        if args.command == 'write':
+            brief = sys.stdin.read() if args.input == '-' else Path(args.input).read_text(encoding='utf-8')
+            characters = [c.strip() for c in args.characters.split(',') if c.strip()]
+            script = scriptkit.write(brief, args.model, medium=args.medium, pages=args.pages, characters=characters,
+                                     structure=args.structure, drafts=args.drafts,
+                                     descriptions=dict(d.split('=', 1) for d in args.describe if '=' in d))
+            args.out.mkdir(parents=True, exist_ok=True)
+            scriptkit.save_scripts([script], args.out / 'scripts.jsonl')
+            (args.out / 'script.md').write_text(scriptwriter.to_screenplay(script), encoding='utf-8')
+            scriptkit.visualize([script], args.out / 'script.html')
+            render.save_pages(script, args.out / 'pages')
+            print(f'{len(script["pages"])} pages written to {args.out}')
+            return 0
+        scripts = scriptkit.load_scripts(args.scripts)
+        if args.command == 'draw':
+            for i, script in enumerate(scripts, 1):
+                render.save_pages(script, args.out / str(i) if len(scripts) > 1 else args.out)
+            print(f'pages drawn in {args.out}')
+            return 0
+        problems = [f'script {i}: {p}' for i, script in enumerate(scripts, 1) for p in scriptkit.verify(script)]
+        print('\n'.join(problems) or f'{len(scripts)} script(s) verified')
+        return 1 if problems else 0
+    except (ValueError, OSError, RuntimeError) as error:
+        print(f'error: {error}', file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

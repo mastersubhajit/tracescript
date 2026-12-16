@@ -10,7 +10,7 @@ from pathlib import Path
 class LocalChatModel:
     """Transformers inference on a local checkpoint: CUDA, Apple MPS or CPU. `load_in_4bit` needs CUDA and bitsandbytes."""
 
-    def __init__(self, path, *, max_new_tokens: int = 4096, temperature: float = 0.7, top_p: float = 0.9, seed: int = 0,
+    def __init__(self, path, *, max_new_tokens: int = 8192, temperature: float = 0.7, top_p: float = 0.9, seed: int = 0,
                  load_in_4bit: bool = False):
         path = Path(path).expanduser()
         if not (path / 'config.json').is_file():
@@ -58,7 +58,7 @@ class OllamaModel:
     runs remotely, are refused."""
     URL = 'http://127.0.0.1:11434/api/chat'
 
-    def __init__(self, name: str, *, temperature: float = 0.7, seed: int = 0, context: int = 8192, max_new_tokens: int = 4096):
+    def __init__(self, name: str, *, temperature: float = 0.7, seed: int = 0, context: int = 16384, max_new_tokens: int = 8192):
         if name.endswith('cloud'):
             raise ValueError('cloud models would send the brief off this machine')
         self.name = name

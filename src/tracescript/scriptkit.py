@@ -13,12 +13,25 @@ import copy
 import html
 import json
 from concurrent.futures import ThreadPoolExecutor
+from importlib.metadata import entry_points
 from pathlib import Path
 
 from tracescript import scriptwriter
 from tracescript.local_model import LocalChatModel, OllamaModel
+from tracescript.providers import AnthropicModel, OpenAICompatibleModel
 
-PROVIDERS = {'ollama': OllamaModel, 'hf': LocalChatModel}
+# ollama and hf keep the brief on this machine; the others send it to the service named.
+PROVIDERS = {'ollama': OllamaModel, 'hf': LocalChatModel, 'anthropic': AnthropicModel,
+             'openai': OpenAICompatibleModel,
+             'gemini': lambda name, **options: OpenAICompatibleModel(name, provider='gemini', **options)}
+PLUGIN_GROUP = 'tracescript.providers'
+
+
+def _load_plugins() -> None:
+    """Providers that installed packages declare under the entry point group `tracescript.providers`."""
+    for entry in entry_points(group=PLUGIN_GROUP):
+        if entry.name not in PROVIDERS:
+            PROVIDERS[entry.name] = entry.load()
 
 
 def register(prefix: str):
@@ -34,6 +47,8 @@ def load_model(model, **options):
     if callable(model):
         return model
     prefix, _, name = str(model).partition(':')
+    if prefix not in PROVIDERS:
+        _load_plugins()
     if prefix not in PROVIDERS or not name:
         raise ValueError(f'model must be "prefix:name" with a prefix in {sorted(PROVIDERS)}')
     return PROVIDERS[prefix](name, **options)
@@ -97,7 +112,7 @@ def verify(script: dict, cues: dict | None = None) -> list[str]:
     for n, page in enumerate(script['pages'], 1):
         again = copy.deepcopy({'panels': page['panels']})
         errors = scriptwriter.check_page(again, page['anchors'], anchors, medium, script['characters'], page['times'], before,
-                                         written, page.get('splash', False))
+                                         written, page.get('splash', False), page.get('pace'))
         problems += [f'page {n}: {e}' for e in errors]
         if again['removed'] or [p['dialogue'] for p in again['panels']] != [p['dialogue'] for p in page['panels']]:
             problems.append(f'page {n}: a label, line or copy of a quote differs from what the rules give')
