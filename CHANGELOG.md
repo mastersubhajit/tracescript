@@ -1,6 +1,9 @@
 # Changelog
 ## 0.1.0 (unreleased)
 
+- Plugins for AI assistants: a Claude Desktop extension (`scripts/build_mcpb.py`), a Claude Code plugin and marketplace, a Gemini CLI extension, and setup for ChatGPT, Claude on the web, the Gemini app and the OpenAI and Gemini APIs (`docs/integrations.md`).
+- `tracescript mcp --transport streamable-http` serves a remote MCP endpoint at `/mcp`, protected by `TRACESCRIPT_MCP_TOKEN` (bearer header or `?key=`); tools carry read-only hints. A `Dockerfile` runs it.
+- `tracescript serve` publishes `/openapi.json` (also `docs/openapi.json`) for GPT Actions and other OpenAPI importers; `/v1/render` now returns `{format: rendering}` as JSON.
 - Positioning: tracescript is a chronological, non-linear story script writer. The README, package description, logo and docstrings now lead with story time; source tracing is described as what keeps the script faithful to your text.
 - `tracescript.plan`, `story_graph`, `render_script` and `check`: plain functions on JSON values. `story_graph` gives panels in reading order with their story time and the derived time relations as edges.
 - `tracescript serve`: a JSON HTTP API on the standard library (`/v1/write`, `/v1/plan`, `/v1/render`, `/v1/check`, `/v1/models`), local by default, with an optional bearer token.

@@ -1,0 +1,12 @@
+{
+  "name": "tracescript",
+  "description": "tracescript for Claude Code",
+  "owner": {"name": "mastersubhajit", "url": "https://github.com/mastersubhajit"},
+  "plugins": [
+    {
+      "name": "tracescript",
+      "source": "./",
+      "description": "Plan, write, graph and render non-linear comic and manga scripts"
+    }
+  ]
+}
