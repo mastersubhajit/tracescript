@@ -16,6 +16,7 @@ Nothing here contacts a service.
 from __future__ import annotations
 
 import json
+import math
 import re
 import unicodedata
 from collections import Counter
@@ -25,12 +26,13 @@ SOURCE_TYPES = ('verbatim', 'adapted', 'invented')
 # The script's kind of line -> (the renderer's kind, balloon shape). Code chooses the balloon, so the convention always holds.
 LETTERING = {'speech': ('speech', 'oval'), 'shout': ('speech', 'burst'), 'whisper': ('speech', 'whisper'),
              'weak': ('speech', 'cloud'), 'electronic': ('speech', 'rectangle'), 'offpanel': ('unboxed', 'auto'),
-             'thought': ('thought', 'cloud'), 'caption': ('caption', 'rectangle'), 'sfx': ('sfx', 'auto')}
+             'thought': ('thought', 'cloud'), 'caption': ('caption', 'rectangle'), 'sfx': ('sfx', 'auto'),
+             'screen': ('unboxed', 'rectangle')}
 KINDS = tuple(LETTERING)
 VOICED = ('speech', 'shout', 'whisper', 'weak', 'electronic', 'thought')     # said by someone drawn in the panel
 BALLOON_HELP = ('speech = normal balloon; shout = spiked burst; whisper = dashed; weak = wavy, faint or crying; electronic = jagged box, '
                 'phone or radio; offpanel = the speaker is not in the picture; thought = cloud; caption = narration box; '
-                'sfx = a drawn sound word')
+                'screen = text shown on a phone, sign or letter; sfx = a drawn sound word')
 # What an artist needs for a panel besides its action. All are drawing directions: an unknown value becomes the first one.
 CAMERAS = ('eye_level', 'high_angle', 'low_angle', 'birds_eye', 'worms_eye', 'over_shoulder', 'point_of_view', 'tilted')
 TRANSITIONS = ('action', 'moment', 'subject', 'scene', 'aspect', 'non_sequitur')    # McCloud's panel-to-panel transitions
@@ -50,6 +52,9 @@ PACES = {'splash': (1, 1), 'calm': (2, 3), 'steady': (3, 5), 'rush': (5, None), 
 PACE_HELP = ('splash = one big moment fills the page; calm = 2-3 panels, quiet or emotional; steady = 3-5 panels, ordinary scene; '
              'rush = 5 or more quick panels, action or a fast exchange; polyptych = one row split into 2-4 sub-panels of a single '
              'place or moment in which every character drawn speaks')
+# Measured on 46,741 manga pages with MAGIv3: 4.4 panels and 6.9 pieces of lettering a page, 1.5 a panel, 24% of panels silent.
+# The targets sit below those averages, and missing one never fails a script.
+LINES_PER_PANEL = {'splash': 0.0, 'calm': 0.6, 'steady': 1.2, 'rush': 0.9, 'polyptych': 1.2}
 RECENT_PANELS = 36      # a picture or line must not repeat one from about the last six pages; a long book may echo earlier ones
 # Wording that moves a sentence out of the main story, per kind, in several languages. Matched in this order. `cues` adds more.
 _TIME_CUES = {
@@ -340,6 +345,27 @@ def _group_polyptychs(panels: list[dict]) -> None:
         panel.pop('polyptych', None)
 
 
+def craft_gaps(page: dict, anchors: list[dict], medium: Medium, pace: str) -> list[str]:
+    """Where a valid page still reads thinner than a published one. These are reasons to try again, never to fail."""
+    panels = page.get('panels') or []
+    lines = [x for panel in panels for x in panel.get('dialogue', [])]
+    gaps = []
+    wanted = math.ceil(len(panels) * LINES_PER_PANEL.get(pace, 1.0))
+    if len(lines) < wanted:
+        gaps.append(f'only {len(lines)} pieces of lettering on {len(panels)} panels; write at least {wanted}: questions and answers, '
+                    'short reactions such as "..." or "!?", thoughts and sound words')
+    voices = {x.get('speaker') for x in lines if x.get('kind') in (*VOICED, 'offpanel')}
+    drawn = {c.get('id') for panel in panels for c in panel.get('characters') or []}
+    if len(drawn) > 1 and len(voices) < 2:
+        gaps.append('only one character speaks although several are on the page: make it a conversation')
+    if medium.name == 'manga' and pace != 'splash' and len(panels) >= 3 and not any(x.get('kind') == 'sfx' for x in lines):
+        gaps.append('no sound word: letter at least one movement or sound as sfx')
+    told = [a['text'] for a in anchors if a['kind'] == 'requirement']
+    if any(x.get('kind') == 'caption' and any(_copies(x.get('text', ''), t) for t in told) for x in lines):
+        gaps.append("a narration box repeats the brief: show it in the picture and let the characters say it in their own words")
+    return gaps
+
+
 def check_outline(outline: dict, pages: int) -> list[str]:
     plan = outline.get('pages')
     if not isinstance(plan, list) or len(plan) != pages or not all(isinstance(p, dict) for p in plan):
@@ -556,7 +582,8 @@ def _choice(values) -> dict:
 
 
 def outline_schema(pages: int) -> dict:
-    page = _object(beat={'type': 'string'}, pace=_choice(PACES))
+    page = _object(beat={'type': 'string'}, talk={'type': 'array', 'minItems': 2, 'maxItems': 6, 'items': {'type': 'string'}},
+                   pace=_choice(PACES))
     return _object(pages={'type': 'array', 'minItems': pages, 'maxItems': pages, 'items': page})
 
 
@@ -590,8 +617,8 @@ def page_schema(medium: Medium, ids: list[str], characters: list[str], times: li
                       for n, time in enumerate(times, 1)})
 
 
-def _ask(generator, system: str, user: str, schema: dict, check, attempts: int) -> dict:
-    problems, rejected = [], ''
+def _ask(generator, system: str, user: str, schema: dict, check, attempts: int, soft=None, polish: int = 2) -> dict:
+    problems, rejected, best = [], '', None
     for attempt in range(attempts):
         note = ''
         if problems:
@@ -606,8 +633,18 @@ def _ask(generator, system: str, user: str, schema: dict, check, attempts: int) 
         except (ValueError, TypeError, KeyError, AttributeError, IndexError) as error:
             problems = [f'invalid reply: {error}']
         if not problems:
-            return reply
+            gaps = soft(reply) if soft else []
+            if not gaps:
+                return reply
+            if best is None or len(gaps) < len(best[1]):
+                best = (reply, gaps)
+            if attempt >= polish:                   # enough extra tries for style
+                break
+            problems = gaps
         rejected = str(raw)[:4000]
+    if best:
+        best[0]['gaps'] = best[1]
+        return best[0]
     raise ValueError('script model failed validation: ' + '; '.join(problems))
 
 
@@ -624,7 +661,7 @@ _WHEN_HELP = ('past, past_2 = separate flashbacks; now = the main story; future 
 def write_script(brief: str, generator, *, medium: str, pages: int, characters: list[str], structure: str = 'auto',
                  attempts: int = 5, splash_pages: tuple = (), examples: tuple = (), cues: dict | None = None,
                  max_brief_chars: int = 6000, descriptions: dict | None = None, paces: dict | None = None, outline_chunk: int = 8, resume: dict | None = None,
-                 on_page=None) -> dict:
+                 on_page=None, polish: int = 2) -> dict:
     """Outline the story in chunks, then write and verify one page at a time; only a failing page is rewritten.
 
     Each page's pacing (how many panels, or a polyptych) is chosen in the outline; `paces` {page: pace} overrides it. For long
@@ -649,6 +686,7 @@ def write_script(brief: str, generator, *, medium: str, pages: int, characters: 
         raise ValueError(f'paces maps page numbers to one of {tuple(PACES)}')
     state = resume or {'beats': [], 'paces': [], 'pages': []}
     beats, chosen = list(state['beats']), list(state['paces'])
+    talks = list(state.get('talks') or [[] for _ in beats])
     while len(beats) < pages:
         start, count = len(beats), min(outline_chunk, pages - len(beats))
         decided = '\n'.join(f'page {n}: story time {" then ".join(times[n - 1])}; delivers '
@@ -661,11 +699,14 @@ def write_script(brief: str, generator, *, medium: str, pages: int, characters: 
                        f'BRIEF:\n{summary}\nCHARACTERS: {characters}\n{so_far}'
                        f'This is a book of {pages} pages. Now plan pages {start + 1} to {start + count}. What each delivers and its order of '
                        f'story time are already decided ({_WHEN_HELP}):\n{decided}\n'
-                       f'Plan exactly {count} pages: for each a beat (a sentence or two of what happens, no dialogue, no panel list) '
+                       f'Plan exactly {count} pages: for each a beat (a sentence or two of what happens, no panel list), talk (2 to 6 short notes '
+                       'on what is asked, answered, felt or decided in the conversation on that page, building on the page before; invent the '
+                       'detail a scene needs, without contradicting the brief) '
                        f'and a pace that fits it ({PACE_HELP}).\n'
-                       'JSON: {"pages": [{"beat": str, "pace": str}]}',
+                       'JSON: {"pages": [{"beat": str, "talk": [str], "pace": str}]}',
                        outline_schema(count), lambda r, count=count: check_outline(r, count), attempts)
         beats += [_plain(p['beat']) for p in outline['pages']]
+        talks += [[str(x) for x in p.get('talk') or []][:6] for p in outline['pages']]
         chosen += [p.get('pace') if p.get('pace') in PACES else 'steady' for p in outline['pages']]
     for n in range(1, pages + 1):
         chosen[n - 1] = paces.get(n, chosen[n - 1])
@@ -685,7 +726,11 @@ def write_script(brief: str, generator, *, medium: str, pages: int, characters: 
         low, high = panel_bounds(style, pace, len(order))
         here = [{k: by_id[i][k] for k in ('id', 'kind', 'text')} for i in wanted]
         earlier = [f'{x["speaker"]}: {x["text"]}' for p in written for panel in p['panels'] for x in panel['dialogue']][-12:]
+        talk = [f'CONVERSATION on this page, to be played out as dialogue: {listing([_cut_quotes(x, elsewhere) for x in talks[n - 1]])}. '
+                'Characters ask, answer and react in turns. Split a long speech into two balloons of the same speaker. Use reaction '
+                'balloons ("...", "!?") and sound words. Do not copy the brief into narration boxes.'] if talks[n - 1] else []
         notes = [f'Letter each of these quotes in exactly one line, word for word, without quotation marks around it: {listing(quotes)}'] if quotes else []
+        notes += talk
         notes += [f'These quotes belong to other pages; do not write them here: {listing(elsewhere)}'] if elsewhere else []
         notes += [f'{by_id[i]["text"]!r} happens in the "{by_id[i]["time"]}": show it in a panel with that "when".'
                   for i in wanted if by_id[i]['kind'] == 'requirement' and by_id[i]['time'] != 'now']
@@ -721,14 +766,15 @@ def write_script(brief: str, generator, *, medium: str, pages: int, characters: 
                     page_schema(style, list(wanted), list(characters), order, splash, pace),
                     lambda r, wanted=wanted, order=order, before=before, splash=splash, pace=pace: check_page(
                         r, wanted, anchors, style, characters, order, before, shown + [x for p in written for x in p['panels']], splash, pace),
-                    attempts)
+                    attempts, soft=(lambda r, pace=pace: craft_gaps(r, anchors, style, pace)) if polish else None, polish=polish)
         if splash:
             page['panels'][0]['size'] = 'large'
         written.append({'beat': beats[n - 1], 'anchors': wanted, 'times': order, 'splash': splash, 'pace': pace, 'removed': page['removed'],
+                        'gaps': page.get('gaps', []),
                         'panels': page['panels']})
         before = next((x['when'] for x in reversed(page['panels']) if x['when'] != SAME_MOMENT), before)
         if on_page:
-            on_page({'beats': beats, 'paces': chosen, 'pages': written})
+            on_page({'beats': beats, 'talks': talks, 'paces': chosen, 'pages': written})
 
     flat = [(n, i, panel) for n, page in enumerate(written) for i, panel in enumerate(page['panels'])]
     for (n, i, panel), (relation, source) in zip(flat, link_times([panel['when'] for _, _, panel in flat])):
@@ -743,6 +789,14 @@ def write_script(brief: str, generator, *, medium: str, pages: int, characters: 
     return {'medium': medium, 'structure': structure, 'brief': brief, 'anchors': anchors, 'characters': list(characters), 'pages': written}
 
 
+def craft(panels: list[dict]) -> dict:
+    """The same measures taken on published pages, so a script can be set beside them."""
+    counts = [len(p['dialogue']) for p in panels] or [0]
+    return {'lettering_per_panel': round(sum(counts) / len(counts), 2), 'silent_panel_share': round(counts.count(0) / len(counts), 2),
+            'sfx': sum(x['kind'] == 'sfx' for p in panels for x in p['dialogue']),
+            'words_per_balloon': round(sum(len(x['text'].split()) for p in panels for x in p['dialogue']) / max(1, sum(counts)), 1)}
+
+
 def report(script: dict) -> dict:
     """What can be said from the structure alone: how much of the lettering is the user's, adapted or invented, and which
     time relations the script uses."""
@@ -753,6 +807,7 @@ def report(script: dict) -> dict:
               for x in lines]
     return {'lines': len(lines), **{s: sum(x['source'] == s for x in lines) for s in SOURCE_TYPES},
             'relabelled': sum(bool(x.get('relabelled')) for x in lines), 'rekinded': sum(bool(x.get('rekinded')) for x in lines),
+            'craft': craft(panels), 'style_shortfalls': sum(len(p.get('gaps', ())) for p in script['pages']),
             'added_captions': sum(bool(x.get('added')) for x in lines),
             'removed_copies': sum(len(p.get('removed', ())) for p in script['pages']),
             'relations': dict(Counter(p['relation'] for p in panels if p.get('relation'))), 'trace': traced}
