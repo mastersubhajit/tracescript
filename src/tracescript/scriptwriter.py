@@ -398,7 +398,7 @@ def later_words(anchors: list[dict], later: list[str], known: list[str]) -> set[
 
 
 def check_talk(reply: dict, anchors: list[dict], wanted: list[str], medium: Medium, low: int, characters: list[str],
-               ahead: set[str] = frozenset()) -> list[str]:
+               ahead: set[str] = frozenset(), before: list[dict] = ()) -> list[str]:
     """The conversation of one page, before it has panels. The same provenance rules as on the finished page."""
     lines = reply.get('lines')
     if not isinstance(lines, list) or len(lines) < low or not all(isinstance(x, dict) for x in lines):
@@ -416,6 +416,13 @@ def check_talk(reply: dict, anchors: list[dict], wanted: list[str], medium: Medi
         if len(lines) < 2:
             errors.append(f'{reply["dropped"]} tell what happens on a later page: say only what this page knows')
     reply['lines'] = lines = [part for x in lines for part in _split_long(x, medium.max_words_per_line)]
+    # Staging cannot change a written line, so one already said on an earlier page is removed here, not found out there.
+    old = {tuple(_tokens(x.get('text', ''))) for panel in before for x in panel.get('dialogue') or []}
+    again = [x for x in lines if x.get('source') != 'verbatim' and len(_tokens(x.get('text', ''))) >= 3 and tuple(_tokens(x.get('text', ''))) in old]
+    if again:
+        reply['lines'] = lines = [x for x in lines if x not in again]
+        if len(lines) < 2:
+            errors.append(f'{[x.get("text") for x in again]} was said on an earlier page: write new lines')
     for x in lines:
         words = tuple(_tokens(x.get('text', '')))
         if x.get('speaker') not in (*characters, 'narrator'): errors.append(f'unknown speaker {x.get("speaker")!r}')
@@ -953,7 +960,8 @@ def write_script(brief: str, generator, *, medium: str, pages: int | None = None
                           'aloud as narration.\n'
                           'JSON: {"lines": [{"speaker": id, "text": str, "kind": str, "source": str, "anchor": id or null}]}',
                           talk_schema(floor, ceiling, list(wanted), list(characters)),
-                          lambda r, wanted=wanted, floor=floor, ahead=ahead: check_talk(r, anchors, wanted, style, floor, characters, ahead),
+                          lambda r, wanted=wanted, floor=floor, ahead=ahead: check_talk(r, anchors, wanted, style, floor, characters, ahead,
+                                                                                        shown + [x for p in written for x in p['panels']]),
                           attempts)
                 conversation = spoken['lines']
             except ValueError:
@@ -969,25 +977,34 @@ def write_script(brief: str, generator, *, medium: str, pages: int | None = None
                 place_lines(reply, conversation, style)
             return check_page(reply, wanted, anchors, style, characters, order, before,
                               shown + [x for p in written for x in p['panels']], splash, pace)
-        page = _ask(generator, _system(style),
-                    f'BRIEF:\n{told}\nCHARACTERS: {listing(cast) if cast else characters}\nPAGE {n} OF {pages}\nNEARBY BEATS: {listing(story)}\nLINES SO FAR: {listing(earlier)}\n'
-                    f'Write page {n}: {story[f"page {n}"]}\nThe brief is the truth: where a beat disagrees with it, follow the brief. Do not show '
-                    'what a later page shows, and do not repeat an arrival or introduction from an earlier one. Descriptions say only what '
-                    f'can be drawn.\nANCHORS FOR THIS PAGE, to be delivered in this order: {listing(here)}\n'
-                    + '\n'.join(notes) +
-                    f'\nPAGE CRAFT: {style.craft}\nEvery panel is a new picture; never repeat a line. '
-                    f'{style.max_lines_per_panel} lines per panel, {style.max_words_per_line} words per line. shot: {list(SHOTS)}; '
-                    f'size: {list(SIZES)}; camera: {list(CAMERAS)}; transition from the panel before: {list(TRANSITIONS)}; '
-                    f'time_of_day: {list(TIMES_OF_DAY)}; effects (0 to 3): {list(EFFECTS)}; kind: {list(KINDS)} ({BALLOON_HELP}); '
-                    f'for sfx, text is the sound word, sound says what makes it and style is one of {list(SFX_STYLES)}; source: {list(SOURCE_TYPES)}; '
-                    'anchor is null for invented lines.\n'
-                    'description is what we see happen: who is where, doing what, with which expression and background.\n'
-                    'JSON: {"panels": [{"when": str, "shot": str, "size": str, "camera": str, "transition": str, "location": str, '
-                    '"time_of_day": str, "lighting": str, "mood": str, "effects": [str], "description": str, "characters": '
-                    '[{"id": id, "emotion": str}], "sources": [id], "dialogue": [{"speaker": id or "narrator", "text": str, '
-                    '"kind": str, "style": str, "sound": str, "source": str, "anchor": id or null}]}]}',
-                    _with_lines(page_schema(style, list(wanted), list(characters), order, splash, pace), bool(conversation)),
-                    judge, attempts, soft=(lambda r, pace=pace: craft_gaps(r, anchors, style, pace)) if polish else None, polish=polish)
+        def stage_page():
+            return _ask(generator, _system(style),
+                        f'BRIEF:\n{told}\nCHARACTERS: {listing(cast) if cast else characters}\nPAGE {n} OF {pages}\nNEARBY BEATS: {listing(story)}\nLINES SO FAR: {listing(earlier)}\n'
+                        f'Write page {n}: {story[f"page {n}"]}\nThe brief is the truth: where a beat disagrees with it, follow the brief. Do not show '
+                        'what a later page shows, and do not repeat an arrival or introduction from an earlier one. Descriptions say only what '
+                        f'can be drawn.\nANCHORS FOR THIS PAGE, to be delivered in this order: {listing(here)}\n'
+                        + '\n'.join(notes) +
+                        f'\nPAGE CRAFT: {style.craft}\nEvery panel is a new picture; never repeat a line. '
+                        f'{style.max_lines_per_panel} lines per panel, {style.max_words_per_line} words per line. shot: {list(SHOTS)}; '
+                        f'size: {list(SIZES)}; camera: {list(CAMERAS)}; transition from the panel before: {list(TRANSITIONS)}; '
+                        f'time_of_day: {list(TIMES_OF_DAY)}; effects (0 to 3): {list(EFFECTS)}; kind: {list(KINDS)} ({BALLOON_HELP}); '
+                        f'for sfx, text is the sound word, sound says what makes it and style is one of {list(SFX_STYLES)}; source: {list(SOURCE_TYPES)}; '
+                        'anchor is null for invented lines.\n'
+                        'description is what we see happen: who is where, doing what, with which expression and background.\n'
+                        'JSON: {"panels": [{"when": str, "shot": str, "size": str, "camera": str, "transition": str, "location": str, '
+                        '"time_of_day": str, "lighting": str, "mood": str, "effects": [str], "description": str, "characters": '
+                        '[{"id": id, "emotion": str}], "sources": [id], "dialogue": [{"speaker": id or "narrator", "text": str, '
+                        '"kind": str, "style": str, "sound": str, "source": str, "anchor": id or null}]}]}',
+                        _with_lines(page_schema(style, list(wanted), list(characters), order, splash, pace), bool(conversation)),
+                        judge, attempts, soft=(lambda r, pace=pace: craft_gaps(r, anchors, style, pace)) if polish else None, polish=polish)
+        try:
+            page = stage_page()
+        except ValueError:
+            if not conversation:
+                raise
+            conversation.clear()                            # the judge and the schema now expect the page's own dialogue
+            del notes[-1]
+            page = stage_page()
         if splash:
             page['panels'][0]['size'] = 'large'
         written.append({'beat': beats[n - 1], 'views': views, 'anchors': wanted, 'times': order, 'splash': splash, 'pace': pace, 'removed': page['removed'],
