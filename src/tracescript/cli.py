@@ -1,7 +1,8 @@
-"""Command line: tracescript write | verify | draw | serve | mcp."""
+"""Command line: tracescript write | verify | draw | serve | mcp | tools | call."""
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -33,15 +34,29 @@ def main(argv=None) -> int:
     serve.add_argument('--allow-any-model', action='store_true', help='let each request name its own model')
     mcp = commands.add_parser('mcp', help='run the MCP server for assistants (needs tracescript[mcp])')
     mcp.add_argument('--model', help='default: TRACESCRIPT_MODEL')
-    mcp.add_argument('--transport', choices=('stdio', 'streamable-http'), default='stdio')
+    mcp.add_argument('--transport', choices=('stdio', 'streamable-http', 'sse'), default='stdio')
     mcp.add_argument('--host', default='127.0.0.1')
     mcp.add_argument('--port', type=int, default=8766)
+    tools = commands.add_parser('tools', help='print the tools as function-calling schemas for any model API')
+    tools.add_argument('--format', choices=('openai', 'responses', 'anthropic', 'gemini', 'mcp'), default='openai')
+    call = commands.add_parser('call', help='run one tool with JSON arguments and print the JSON result')
+    call.add_argument('name', help='plan_story, write_script, story_graph, render_script, check_script or list_models')
+    call.add_argument('arguments', nargs='?', default='{}', help='a JSON object, or - for standard input')
+    call.add_argument('--model', help='default: TRACESCRIPT_MODEL')
     args = parser.parse_args(argv)
 
     try:
         if args.command == 'serve':
             from tracescript import server
             server.serve(args.host, args.port, args.model, args.allow_any_model)
+            return 0
+        if args.command in ('tools', 'call'):
+            from tracescript import tools as toolkit
+            if args.command == 'tools':
+                print(json.dumps(toolkit.schemas(args.format), indent=2, ensure_ascii=False))
+            else:
+                given = sys.stdin.read() if args.arguments == '-' else args.arguments
+                print(json.dumps(toolkit.call(args.name, given, args.model), indent=2, ensure_ascii=False))
             return 0
         if args.command == 'mcp':
             from tracescript import mcp_server

@@ -14,22 +14,16 @@ connector form only takes a URL, as https://your.host/mcp?key=<token>. See docs/
 from __future__ import annotations
 
 import hmac
-import json
 import os
 from typing import Literal
 from urllib.parse import parse_qs
 
-from tracescript import __version__, api
+from tracescript import tools
 
-MAX_BRIEF = 60_000
 INSTRUCTIONS = ('tracescript writes chronological, non-linear stories as paged comic and manga scripts. Story time '
                 '(now, past, future, meanwhile, dream, loop) is planned per panel, and every panel records how it relates in '
                 'time to an earlier one. Call plan_story first to see the times a brief moves through, then write_script. '
                 'Scripts are JSON objects: pass the one write_script returned to the other tools unchanged.')
-
-
-def _load(script) -> dict:
-    return json.loads(script) if isinstance(script, str) else script
 
 
 def build(model: str | None = None):
@@ -52,7 +46,7 @@ def build(model: str | None = None):
     def plan_story(brief: str) -> dict:
         """Read a brief without any model: its sentences and quoted lines with character offsets, the story times it
         moves through (now, past, future, meanwhile, dream, loop) and the page count a script would get."""
-        return api.plan(brief)
+        return tools.call('plan_story', {'brief': brief})
 
     @server.tool(annotations=writes)
     def write_script(brief: str, medium: Literal['manga', 'comic'] = 'manga', pages: int | None = None,
@@ -63,42 +57,39 @@ def build(model: str | None = None):
         """Use this to write a story brief or a screenplay as a paged comic or manga script that keeps its timeline:
         flashbacks, flash-forwards, parallel scenes, dreams and loops are planned per panel. Leave pages and characters out
         to let tracescript choose. output: script (the JSON other tools take), screenplay, storyboard or graph."""
-        if model is None:
-            raise ValueError('this server has no model: start it with --model or set TRACESCRIPT_MODEL')
-        if len(brief) > MAX_BRIEF:
-            raise ValueError(f'the brief is over {MAX_BRIEF} characters')
-        script = api.write(brief, model, medium=medium, pages=pages, characters=characters, structure=structure,
-                           descriptions=descriptions)
-        return {'script': script} if output == 'script' else {'script': script, output: api.render(script, output)}
+        return tools.call('write_script', {'brief': brief, 'medium': medium, 'pages': pages, 'characters': characters,
+                                           'structure': structure, 'descriptions': descriptions, 'output': output}, model)
 
     @server.tool(annotations=reads)
     def story_graph(script: dict | str) -> dict:
         """The script's story time as a graph: panels in reading order, and time edges (NEXT, FLASHBACK, FLASHFORWARD,
         CONCURRENT, PERSPECTIVE) from each panel to the earlier one it is placed against, with the evidence."""
-        return api.story_graph(_load(script))
+        return tools.call('story_graph', {'script': script})
 
     @server.tool(annotations=reads)
     def render_script(script: dict | str, format: Literal['screenplay', 'storyboard', 'graph'] = 'screenplay') -> dict:
         """Render a script as screenplay text, storyboard JSON (per-panel prompts, cast, lettering, layout) or the graph."""
-        return {format: api.render(_load(script), format)}
+        return tools.call('render_script', {'script': script, 'format': format})
 
     @server.tool(annotations=reads)
     def check_script(script: dict | str) -> dict:
         """Check a script still holds against its brief and summarise it: pages, panels, story times, lines kept verbatim."""
-        return api.check(_load(script))
+        return tools.call('check_script', {'script': script})
 
     @server.tool(annotations=reads)
     def list_models() -> dict:
         """The model prefixes this install knows and the model this server writes with."""
-        return {'prefixes': api.models(), 'model': model, 'version': __version__}
+        return tools.call('list_models', {}, model)
 
     return server
 
 
-def guard(app, token: str):
-    """ASGI wrapper: every HTTP request must carry the token, as a bearer header or as ?key=. Lifespan events pass."""
+def guard(app, token: str, session_paths: tuple = ()):
+    """ASGI wrapper: every HTTP request must carry the token, as a bearer header or as ?key=. Lifespan events pass.
+    `session_paths` (SSE's /messages/) pass too: they only work with the random session id that an authorised /sse
+    request was given."""
     async def guarded(scope, receive, send):
-        if scope['type'] == 'http':
+        if scope['type'] == 'http' and not scope.get('path', '').startswith(session_paths or ('\0',)):
             headers = dict(scope.get('headers') or [])
             given = headers.get(b'authorization', b'').decode('latin-1')
             key = parse_qs(scope.get('query_string', b'').decode('latin-1')).get('key', [''])[0]
@@ -112,15 +103,23 @@ def guard(app, token: str):
     return guarded
 
 
-def http_app(model: str | None = None, host: str = '127.0.0.1'):
-    """The remote (streamable HTTP, stateless) app at /mcp, behind the token when TRACESCRIPT_MCP_TOKEN is set."""
+def http_app(model: str | None = None, host: str = '127.0.0.1', transport: str = 'streamable-http'):
+    """The remote app, behind the token when TRACESCRIPT_MCP_TOKEN is set: streamable HTTP (stateless) at /mcp, or the
+    older SSE transport at /sse for clients that only speak that."""
     server = build(model)
+    token = os.environ.get('TRACESCRIPT_MCP_TOKEN', '')
+    if transport == 'sse':
+        try:
+            app = server.sse_app(host=host)
+        except TypeError:
+            server.settings.host = host
+            app = server.sse_app()
+        return guard(app, token, ('/messages/',)) if token else app
     try:
         app = server.streamable_http_app(stateless_http=True, host=host)          # mcp 2.x
     except TypeError:                                                           # mcp 1.x keeps these in settings
         server.settings.stateless_http, server.settings.host = True, host
         app = server.streamable_http_app()
-    token = os.environ.get('TRACESCRIPT_MCP_TOKEN', '')
     return guard(app, token) if token else app
 
 
@@ -131,5 +130,5 @@ def run(model: str | None = None, transport: str = 'stdio', host: str = '127.0.0
     if host not in ('127.0.0.1', 'localhost', '::1') and not os.environ.get('TRACESCRIPT_MCP_TOKEN'):
         raise RuntimeError('set TRACESCRIPT_MCP_TOKEN before serving MCP on a non-local address')
     import uvicorn
-    print(f'tracescript MCP on http://{host}:{port}/mcp  (model: {model or os.environ.get("TRACESCRIPT_MODEL") or "none"})', flush=True)
-    uvicorn.run(http_app(model, host), host=host, port=port, log_level='warning', proxy_headers=True, forwarded_allow_ips='*')
+    print(f'tracescript MCP on http://{host}:{port}/{"sse" if transport == "sse" else "mcp"}  (model: {model or os.environ.get("TRACESCRIPT_MODEL") or "none"})', flush=True)
+    uvicorn.run(http_app(model, host, transport), host=host, port=port, log_level='warning', proxy_headers=True, forwarded_allow_ips='*')
