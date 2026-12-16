@@ -102,7 +102,7 @@ def fake_model(anchors, fail_second_page=False, beats=('the letter', 'the rain')
 
 def test_only_the_failing_page_is_rewritten_and_the_result_feeds_the_renderer():
     model, seen = fake_model(sw.extract_anchors(BRIEF), fail_second_page=True)
-    script = sw.write_script(BRIEF, model, medium='manga', pages=2, characters=['lily'])
+    script = sw.write_script(BRIEF, model, medium='manga', pages=2, characters=['lily'], polish=0)
     assert len(seen) == 4 and sum('Write page 1' in s for s in seen) == 1
     report = sw.report(script)
     assert (report['verbatim'], report['invented']) == (1, 0)
@@ -125,7 +125,7 @@ def test_the_runner_keeps_the_transcript_and_resumes(tmp_path):
     model, _ = fake_model(sw.extract_anchors(BRIEF))
     args = ['--model', str(tmp_path / 'm'), '--briefs', str(briefs), '--out', str(tmp_path / 'out')]
     assert runner.main(args, load=lambda path, **kw: model) == 0
-    assert len((tmp_path / 'out' / 'one' / 'transcript.jsonl').read_text().splitlines()) == 3
+    assert len((tmp_path / 'out' / 'one' / 'transcript.jsonl').read_text().splitlines()) == 7      # thin pages get two more tries
     assert json.loads((tmp_path / 'out' / 'one' / 'script.json').read_text())['settings']['seed'] == 0
     assert '_(your words)_' in (tmp_path / 'out' / 'one' / 'script.md').read_text()
     assert runner.main(args, load=lambda path, **kw: lambda prompt: 1 / 0) == 0      # finished briefs are not generated again
@@ -406,14 +406,14 @@ def book_model():
 def test_a_long_book_is_outlined_in_chunks_with_bounded_prompts_and_can_resume():
     model, seen = book_model()
     states = []
-    script = sw.write_script(BRIEF, model, medium='manga', pages=40, characters=['lily'],
+    script = sw.write_script(BRIEF, model, medium='manga', pages=40, characters=['lily'], polish=0,
                              on_page=lambda state: states.append(json.loads(json.dumps(state))))
     outlines = [s for s in seen if 'Plan exactly' in s]
     pages = [s for s in seen if 'ANCHORS FOR THIS PAGE' in s]
     assert len(outlines) == 5 and len(pages) == 40 and len(script['pages']) == 40
     assert max(map(len, pages)) < 1.5 * len(pages[5]) and max(map(len, outlines)) < 2 * len(outlines[1])
     model, again = book_model()
-    resumed = sw.write_script(BRIEF, model, medium='manga', pages=40, characters=['lily'], resume=states[29])
+    resumed = sw.write_script(BRIEF, model, medium='manga', pages=40, characters=['lily'], resume=states[29], polish=0)
     assert len(again) == 10 and len(resumed['pages']) == 40          # no outline again, only the ten missing pages
 
 
@@ -456,3 +456,29 @@ def test_art_direction_is_defaulted_described_and_drawn_into_the_prompt():
 def test_the_page_count_can_follow_the_story():
     assert sw.suggest_pages(sw.extract_anchors(BRIEF)) == 1
     assert sw.suggest_pages(sw.extract_anchors(' '.join(f'Thing {i} happens.' for i in range(14)))) == 5
+
+
+# ---- thin pages are retried, never failed -----------------------------------------------------------------------------
+def test_a_thin_page_is_tried_again_and_the_best_valid_one_is_kept():
+    tries = []
+
+    def model(prompt):
+        if 'Plan exactly' in prompt['user']:
+            return json.dumps({'pages': [{'beat': 'b', 'talk': ['she asks why', 'he answers'], 'pace': 'steady'}]})
+        tries.append(prompt['user'])
+        return json.dumps({'panels': [panel(['a1', 'a2', 'a4'], line('You knew. All along.', 'verbatim', 'a3')), panel(), panel()]})
+    script = sw.write_script(BRIEF, model, medium='manga', pages=1, characters=['lily'])
+    assert len(tries) == 3 and 'CONVERSATION on this page' in tries[0] and 'she asks why' in tries[0]
+    assert 'only 1 pieces of lettering' in tries[1]
+    report = sw.report(script)
+    assert report['style_shortfalls'] == 2 and report['craft']['silent_panel_share'] == 0.67
+
+
+def test_a_full_conversation_has_no_gaps_and_narration_that_copies_the_brief_is_one():
+    anchors = sw.extract_anchors(BRIEF)
+    talk = [panel((), line('Why did you come here?'), line('...')), panel((), line('To find you.', speaker='charlie'), line('TAP', kind='sfx')),
+            panel((), line('Liar.'), line('Maybe.', speaker='charlie'))]
+    assert sw.craft_gaps({'panels': talk}, anchors, sw.MEDIA['manga'], 'steady') == []
+    copied = [panel((), line('Charlie walks away in the rain.', kind='caption', speaker='narrator'))]
+    assert any('repeats the brief' in g for g in sw.craft_gaps({'panels': copied}, anchors, sw.MEDIA['manga'], 'splash'))
+    assert sw.LETTERING['screen'] == ('unboxed', 'rectangle')
