@@ -1,0 +1,19 @@
+{
+  "name": "tracescript",
+  "version": "0.1.0",
+  "description": "A chronological, non-linear story script writer: plan, write, graph and render comic and manga scripts that keep their timeline.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "tracescript": {
+      "command": "uv",
+      "args": ["run", "--quiet", "--directory", "${extensionPath}", "--extra", "mcp", "tracescript", "mcp"],
+      "cwd": "${extensionPath}"
+    }
+  },
+  "settings": [
+    {"name": "Model", "description": "The model scripts are written with, as prefix:name, e.g. gemini:gemini-2.5-flash or ollama:gemma3", "envVar": "TRACESCRIPT_MODEL"},
+    {"name": "Gemini API key", "description": "Only for gemini: models", "envVar": "GEMINI_API_KEY", "sensitive": true},
+    {"name": "OpenAI API key", "description": "Only for openai: models", "envVar": "OPENAI_API_KEY", "sensitive": true},
+    {"name": "Anthropic API key", "description": "Only for anthropic: models", "envVar": "ANTHROPIC_API_KEY", "sensitive": true}
+  ]
+}
