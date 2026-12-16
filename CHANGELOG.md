@@ -1,6 +1,8 @@
 # Changelog
 ## 0.1.0 (unreleased)
 
+- `tracescript.tools`: the tools as function-calling schemas for OpenAI-compatible, Anthropic, Gemini, Responses and MCP shapes (`docs/tools/`), with `call()` to run them; `tracescript tools` and `tracescript call` on the command line. The MCP server now runs through the same code.
+- `tracescript mcp --transport sse` for clients that only speak the older SSE transport. Setup for Le Chat, Open WebUI, LibreChat, LM Studio, Zed, Continue, Goose, Codex, agent frameworks and any tool-calling model API in `docs/platforms.md`.
 - Plugins for AI assistants: a Claude Desktop extension (`scripts/build_mcpb.py`), a Claude Code plugin and marketplace, a Gemini CLI extension, and setup for ChatGPT, Claude on the web, the Gemini app and the OpenAI and Gemini APIs (`docs/integrations.md`).
 - `tracescript mcp --transport streamable-http` serves a remote MCP endpoint at `/mcp`, protected by `TRACESCRIPT_MCP_TOKEN` (bearer header or `?key=`); tools carry read-only hints. A `Dockerfile` runs it.
 - `tracescript serve` publishes `/openapi.json` (also `docs/openapi.json`) for GPT Actions and other OpenAPI importers; `/v1/render` now returns `{format: rendering}` as JSON.

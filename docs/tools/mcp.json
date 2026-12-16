@@ -1,0 +1,173 @@
+[
+  {
+    "name": "plan_story",
+    "description": "Use this first to read a story brief without any model: the story times it moves through (now, past, future, meanwhile, dream, loop), its sentences and quoted lines with character offsets, and the page count a script would get.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "brief": {
+          "type": "string",
+          "description": "A few sentences or a screenplay. Lines in quotes are kept word for word."
+        }
+      },
+      "required": [
+        "brief"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "write_script",
+    "description": "Use this to write a story brief or a screenplay as a paged comic or manga script that keeps its timeline: flashbacks, flash-forwards, parallel scenes, dreams and loops are planned per panel. Leave pages and characters out to let tracescript choose. output: script (the JSON the other tools take), screenplay, storyboard or graph.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "brief": {
+          "type": "string",
+          "description": "A few sentences or a screenplay. Lines in quotes are kept word for word."
+        },
+        "medium": {
+          "type": "string",
+          "enum": [
+            "manga",
+            "comic"
+          ],
+          "description": "manga reads right to left"
+        },
+        "pages": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Leave out to follow the length of the story"
+        },
+        "characters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Leave out to let the model find the cast"
+        },
+        "structure": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "linear",
+            "flashback",
+            "cold_open",
+            "crosscut",
+            "dream",
+            "time_loop"
+          ]
+        },
+        "descriptions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "How each named character looks and behaves, by name"
+        },
+        "output": {
+          "type": "string",
+          "enum": [
+            "script",
+            "screenplay",
+            "storyboard",
+            "graph"
+          ]
+        }
+      },
+      "required": [
+        "brief"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "story_graph",
+    "description": "The script's story time as a graph: panels in reading order, and time edges (NEXT, FLASHBACK, FLASHFORWARD, CONCURRENT, PERSPECTIVE) from each panel to the earlier one it is placed against, with the evidence.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "script": {
+          "type": "object",
+          "description": "A script exactly as write_script returned it.",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "script"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "render_script",
+    "description": "Render a script as screenplay text, a storyboard (per-panel prompts, cast, lettering, layout) for an image pipeline, or the story-time graph.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "script": {
+          "type": "object",
+          "description": "A script exactly as write_script returned it.",
+          "additionalProperties": true
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "screenplay",
+            "storyboard",
+            "graph"
+          ]
+        }
+      },
+      "required": [
+        "script"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "check_script",
+    "description": "Check that a script still holds against its brief, and summarise it: pages, panels, story times, lines kept word for word.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "script": {
+          "type": "object",
+          "description": "A script exactly as write_script returned it.",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "script"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false
+    }
+  },
+  {
+    "name": "list_models",
+    "description": "The model prefixes this install knows, and the model tracescript writes with.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false
+    }
+  }
+]
