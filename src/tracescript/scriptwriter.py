@@ -24,9 +24,20 @@ from dataclasses import dataclass
 SOURCE_TYPES = ('verbatim', 'adapted', 'invented')
 # The script's kind of line -> (the renderer's kind, balloon shape). Code chooses the balloon, so the convention always holds.
 LETTERING = {'speech': ('speech', 'oval'), 'shout': ('speech', 'burst'), 'whisper': ('speech', 'whisper'),
+             'weak': ('speech', 'cloud'), 'electronic': ('speech', 'rectangle'), 'offpanel': ('unboxed', 'auto'),
              'thought': ('thought', 'cloud'), 'caption': ('caption', 'rectangle'), 'sfx': ('sfx', 'auto')}
 KINDS = tuple(LETTERING)
-VOICED = ('speech', 'shout', 'whisper', 'thought')
+VOICED = ('speech', 'shout', 'whisper', 'weak', 'electronic', 'thought')     # said by someone drawn in the panel
+BALLOON_HELP = ('speech = normal balloon; shout = spiked burst; whisper = dashed; weak = wavy, faint or crying; electronic = jagged box, '
+                'phone or radio; offpanel = the speaker is not in the picture; thought = cloud; caption = narration box; '
+                'sfx = a drawn sound word')
+# What an artist needs for a panel besides its action. All are drawing directions: an unknown value becomes the first one.
+CAMERAS = ('eye_level', 'high_angle', 'low_angle', 'birds_eye', 'worms_eye', 'over_shoulder', 'point_of_view', 'tilted')
+TRANSITIONS = ('action', 'moment', 'subject', 'scene', 'aspect', 'non_sequitur')    # McCloud's panel-to-panel transitions
+TIMES_OF_DAY = ('unspecified', 'dawn', 'morning', 'noon', 'afternoon', 'evening', 'night')
+EFFECTS = ('speed_lines', 'focus_lines', 'impact_frame', 'screentone_shadow', 'silhouette', 'motion_blur', 'sweat_drop',
+           'anger_mark', 'sparkle', 'rain', 'snow', 'white_out')
+SFX_STYLES = ('soft', 'sharp', 'impact', 'rumble', 'ambient', 'electronic')
 SHOTS = ('establishing', 'wide', 'medium', 'close', 'extreme_close', 'insert')
 SIZES = {'small': (2, 1.0), 'medium': (3, 1.3), 'large': (6, 2.0)}      # (share of a tier out of 6, tier height weight)
 SAME_MOMENT = 'same_moment'     # the instant of the panel before, from another view
@@ -34,6 +45,12 @@ SAME_MOMENT = 'same_moment'     # the instant of the panel before, from another 
 TIME_KINDS = ('past', 'now', 'meanwhile', 'future', 'dream', 'loop')
 STRUCTURES = ('auto', 'linear', 'flashback', 'cold_open', 'crosscut', 'dream', 'time_loop')
 BORDERS = {'past': 'dotted', 'future': 'double', 'dream': 'dashed'}
+# A page's pacing -> (fewest, most) panels; None is the medium's maximum. The outline picks one per page, from the story.
+PACES = {'splash': (1, 1), 'calm': (2, 3), 'steady': (3, 5), 'rush': (5, None), 'polyptych': (3, None)}
+PACE_HELP = ('splash = one big moment fills the page; calm = 2-3 panels, quiet or emotional; steady = 3-5 panels, ordinary scene; '
+             'rush = 5 or more quick panels, action or a fast exchange; polyptych = one row split into 2-4 sub-panels of a single '
+             'place or moment in which every character drawn speaks')
+RECENT_PANELS = 36      # a picture or line must not repeat one from about the last six pages; a long book may echo earlier ones
 # Wording that moves a sentence out of the main story, per kind, in several languages. Matched in this order. `cues` adds more.
 _TIME_CUES = {
     'loop': (r'\btime loop\b|\bloops? (?:back|again|resets?)\b|\bthe same (?:day|morning|night) (?:again|repeats|starts over)\b|'
@@ -84,6 +101,11 @@ MEDIA = {
 
 _QUOTE = re.compile(r'"([^"\n]+)"|„([^“\n]+)“|“([^”\n]+)”|「([^」\n]+)」|『([^』\n]+)』|«\s*([^»\n]+?)\s*»')
 _SENTENCE = re.compile(r'[^.!?。！？।\n]+(?:[.!?。！？।]+|$)')
+# Screenplay lines. The name is in capitals, so an ordinary "Note: ..." in prose is not taken for dialogue.
+_SCRIPT_LINE = re.compile(r"^[ \t]*([A-Z][A-Z0-9 .'\-]{0,30}?)(?:[ \t]*\(([^)\n]*)\))?[ \t]*:[ \t]*(\S[^\n]*?)[ \t]*$", re.MULTILINE)
+_HOW = {'shout': 'shout', 'shouting': 'shout', 'yelling': 'shout', 'whisper': 'whisper', 'whispering': 'whisper', 'thought': 'thought',
+        'thinking': 'thought', 'weak': 'weak', 'crying': 'weak', 'phone': 'electronic', 'radio': 'electronic', 'off': 'offpanel',
+        'o.s.': 'offpanel', 'off-panel': 'offpanel', 'offpanel': 'offpanel'}
 _CJK = '぀-ヿ㐀-鿿豈-﫿'
 _TOKEN = re.compile(f'[{_CJK}]|[^\\W{_CJK}]+')
 _WRAPPERS = (('"', '"'), ('“', '”'), ('「', '」'), ('『', '』'), ("'", "'"), ('‘', '’'))
@@ -92,10 +114,20 @@ _WRAPPERS = (('"', '"'), ('“', '”'), ('「', '」'), ('『', '』'), ("'", "
 def extract_anchors(brief: str, cues: dict | None = None) -> list[dict]:
     """Quoted lines (the user's own dialogue) and the sentences around them, with exact offsets into `brief` and the story
     time each one's wording asks for. A time cue covers its own sentence only; words inside quotes are not cues."""
-    anchors = []
+    anchors, spoken = [], []
+    for m in _SCRIPT_LINE.finditer(brief):
+        name, how, text = m.group(1).strip(), (m.group(2) or '').strip().casefold(), m.group(3)
+        anchor = {'kind': 'quote', 'start': m.start(3), 'end': m.end(3), 'text': text,
+                  'speaker': {'CAPTION': 'narrator', 'SFX': 'sfx'}.get(name, name.casefold())}
+        hint = {'CAPTION': 'caption', 'SFX': 'sfx'}.get(name) or _HOW.get(how)
+        if hint:
+            anchor['kind_hint'] = hint
+        anchors.append(anchor)
+        spoken.append((m.start(3), m.end(3)))
     for m in _QUOTE.finditer(brief):
         g = m.lastindex
-        anchors.append({'kind': 'quote', 'start': m.start(g), 'end': m.end(g), 'text': m.group(g)})
+        if not any(m.start(g) < end and start < m.end(g) for start, end in spoken):
+            anchors.append({'kind': 'quote', 'start': m.start(g), 'end': m.end(g), 'text': m.group(g)})
     # Sentences are found with quotes blanked out, so punctuation inside a quote never splits one.
     def blank(m):
         inner = next(x for x in m.groups() if x is not None)
@@ -104,6 +136,8 @@ def extract_anchors(brief: str, cues: dict | None = None) -> list[dict]:
         ends = inner[-1] in '.!?。！？' and (not after or not after[0].islower())
         return '_' * (len(m.group(0)) - ends) + '.' * ends
     blanked = _QUOTE.sub(blank, brief)
+    for start, end in spoken:                       # a screenplay line is one sentence however it is punctuated
+        blanked = blanked[:start] + '_' * (end - start) + blanked[end:]
     for m in _SENTENCE.finditer(blanked):
         start, end = m.start(), m.end()
         while start < end and brief[start].isspace(): start += 1
@@ -133,6 +167,12 @@ def extract_anchors(brief: str, cues: dict | None = None) -> list[dict]:
         if a['kind'] == 'quote':
             a['time'] = next((s['time'] for s in anchors if s['kind'] == 'requirement' and s['start'] <= a['start'] and a['end'] <= s['end']), 'now')
     return [{'id': f'a{i}', **a} for i, a in enumerate(anchors, 1)]
+
+
+def suggest_pages(anchors: list[dict]) -> int:
+    """A page for about every three things the story does, when the user does not say how long it is."""
+    events = sum(a['kind'] == 'requirement' for a in anchors) or len(anchors)
+    return max(1, -(-events // 3))
 
 
 def assign_anchors(anchors: list[dict], pages: int) -> list[list[str]]:
@@ -274,6 +314,32 @@ def parse_reply(reply) -> dict:
     return reply
 
 
+def panel_bounds(medium: Medium, pace: str, times: int = 1) -> tuple[int, int]:
+    low, high = PACES[pace]
+    high = medium.max_panels_per_page if high is None else high
+    if pace == 'splash':
+        return 1, 1
+    return max(low, times), max(high, times)
+
+
+def _group_polyptychs(panels: list[dict]) -> None:
+    """Panels marked polyptych and standing together form one; a group is 2 to 4 sub-panels in one row."""
+    run, group = [], 0
+    for panel in [*panels, {}]:
+        if panel.get('polyptych'):
+            run.append(panel)
+            continue
+        while run:
+            take, run = run[:4], run[4:]
+            if len(take) > 1:
+                group += 1
+                for member in take:
+                    member['polyptych'] = group
+            else:
+                take[0].pop('polyptych')
+        panel.pop('polyptych', None)
+
+
 def check_outline(outline: dict, pages: int) -> list[str]:
     plan = outline.get('pages')
     if not isinstance(plan, list) or len(plan) != pages or not all(isinstance(p, dict) for p in plan):
@@ -309,10 +375,15 @@ def settle(page: dict, anchors: list[dict], wanted: list[str] = (), characters: 
     page.setdefault('removed', [])
     for panel in page.get('panels', []):
         panel.setdefault('shot', 'medium')
+        panel.setdefault('size', 'medium')
         panel['description'] = _plain(panel.get('description'))
+        for key, allowed in (('camera', CAMERAS), ('transition', TRANSITIONS), ('time_of_day', TIMES_OF_DAY)):
+            if panel.get(key) not in allowed: panel[key] = allowed[0]
+        panel['effects'] = [x for x in dict.fromkeys(panel.get('effects') or []) if x in EFFECTS][:3]
+        for key in ('location', 'lighting', 'mood'):
+            panel[key] = str(panel.get(key) or '').strip()
         if panel['shot'] not in SHOTS: panel['shot'] = 'medium'      # drawing hints, not claims: an unknown one is not worth a rewrite
         if panel['size'] not in SIZES: panel['size'] = 'medium'
-        panel.setdefault('size', 'medium')
         drawn = {}
         for c in panel.get('characters') or []:
             c = {'id': c} if isinstance(c, str) else c
@@ -320,6 +391,9 @@ def settle(page: dict, anchors: list[dict], wanted: list[str] = (), characters: 
         lines = panel.setdefault('dialogue', [])
         for line in list(lines):
             line.setdefault('speaker', 'narrator')
+            if line.get('kind') == 'sfx':
+                if line.get('style') not in SFX_STYLES: line['style'] = SFX_STYLES[0]
+                line['sound'] = str(line.get('sound') or '').strip()
             if line.get('kind') == 'sfx':
                 sound = re.sub(r'^\s*sfx\s*[:\-]\s*', '', str(line.get('text', '')), flags=re.IGNORECASE)
                 line['text'] = sound
@@ -338,6 +412,15 @@ def settle(page: dict, anchors: list[dict], wanted: list[str] = (), characters: 
                     continue
                 fixed = {'text': text, 'source': 'verbatim', 'anchor': mine[text][min(used[text], len(mine[text]) - 1)]}
                 used[text] += 1
+                told = next(a for a in anchors if a['id'] == fixed['anchor'])
+                if told.get('kind_hint'):
+                    fixed['kind'] = told['kind_hint']
+                if told.get('speaker') in ('narrator', 'sfx'):
+                    fixed['speaker'] = 'narrator'
+                elif speaker := next((c for c in characters if c.casefold() == str(told.get('speaker')).casefold()), None):
+                    fixed['speaker'] = speaker
+                    if fixed.get('kind', line.get('kind')) in VOICED:
+                        drawn.setdefault(speaker, {'id': speaker})
             elif line.get('source') in ('verbatim', 'adapted') and not line.get('anchor'):
                 fixed = {'source': 'invented', 'anchor': None}
             else:
@@ -348,7 +431,8 @@ def settle(page: dict, anchors: list[dict], wanted: list[str] = (), characters: 
 
 
 def check_page(page: dict, wanted: list[str], anchors: list[dict], medium: Medium, characters: list[str],
-               times: list[str] = ('now',), before: str = 'now', earlier: list[dict] = (), splash: bool = False) -> list[str]:
+               times: list[str] = ('now',), before: str = 'now', earlier: list[dict] = (), splash: bool = False,
+               pace: str | None = None) -> list[str]:
     """Every violation on one page. `wanted` are the anchor ids this page must deliver, `times` the story times its panels run
     through in order, `before` the story time of the last panel of the page before, `earlier` the panels already written."""
     _join_parts(page, list(times))
@@ -357,17 +441,24 @@ def check_page(page: dict, wanted: list[str], anchors: list[dict], medium: Mediu
         return ['page has no panels']
     by_id = {a['id']: a for a in anchors}
     settle(page, anchors, wanted, characters)
+    splash = splash or pace == 'splash'
+    _group_polyptychs(panels)
     quotes = [a['text'] for a in anchors if a['kind'] == 'quote']
     errors, delivered, lettered, shown_at = [], set(), {}, {}
     running, previous = [], before
-    drawn = {tuple(_tokens(x['description'])) for x in earlier}
-    said = {tuple(_tokens(line['text'])) for x in earlier for line in x['dialogue']}
-    if splash and len(panels) != 1:
-        errors.append(f'{len(panels)} panels: this is a splash page, exactly one large panel')
-    elif not splash and len(panels) < medium.min_panels:
-        errors.append(f'{len(panels)} panel(s): a page needs at least {medium.min_panels}, one moment in each')
-    if len(panels) > medium.max_panels_per_page:
-        errors.append(f'{len(panels)} panels, limit {medium.max_panels_per_page}')
+    drawn = {tuple(_tokens(x['description'])) for x in earlier[-RECENT_PANELS:]}
+    said = {tuple(_tokens(line['text'])) for x in earlier[-RECENT_PANELS:] for line in x['dialogue']}
+    if splash:
+        low, high = 1, 1
+    elif pace:
+        low, high = panel_bounds(medium, pace, len(times))
+    else:
+        low, high = medium.min_panels, medium.max_panels_per_page
+    if not low <= len(panels) <= high:
+        errors.append(f'{len(panels)} panel(s): this page takes {low if low == high else f"{low} to {high}"}'
+                      + (f' ({pace or "splash"} pacing)' if pace or splash else '') + ', one moment in each')
+    if pace == 'polyptych' and not any(x.get('polyptych') for x in panels):
+        errors.append('this page needs a polyptych: set "polyptych": true on 2 to 4 panels in a row')
     for n, panel in enumerate(panels, 1):
         picture = tuple(_tokens(panel['description']))
         if not picture: errors.append(f'panel {n}: no description')
@@ -381,8 +472,15 @@ def check_page(page: dict, wanted: list[str], anchors: list[dict], medium: Mediu
             if i not in by_id: errors.append(f'panel {n}: unknown anchor {i}')
             else: cited.add(i)
         lines = panel['dialogue']
-        if len(lines) > medium.max_lines_per_panel:
+        inside = len(panel['characters']) if panel.get('polyptych') else 0
+        if len(lines) > max(medium.max_lines_per_panel, inside + 1):
             errors.append(f'panel {n}: {len(lines)} lines, limit {medium.max_lines_per_panel}')
+        if panel.get('polyptych'):
+            speaking = {x.get('speaker') for x in lines if x.get('kind') in VOICED}
+            errors += [f'panel {n}: in a polyptych every character drawn speaks; {c.get("id")!r} has no speech or thought'
+                       for c in panel['characters'] if c.get('id') not in speaking]
+            if not panel['characters']:
+                errors.append(f'panel {n}: a polyptych sub-panel draws at least one speaking character')
         for line in lines:
             where = f'panel {n}: line {line.get("text", "")!r}'
             text, kind, source, anchor = str(line.get('text', '')), line.get('kind'), line.get('source'), line.get('anchor')
@@ -458,26 +556,36 @@ def _choice(values) -> dict:
 
 
 def outline_schema(pages: int) -> dict:
-    return _object(pages={'type': 'array', 'minItems': pages, 'maxItems': pages, 'items': _object(beat={'type': 'string'})})
+    page = _object(beat={'type': 'string'}, pace=_choice(PACES))
+    return _object(pages={'type': 'array', 'minItems': pages, 'maxItems': pages, 'items': page})
 
 
-def page_schema(medium: Medium, ids: list[str], characters: list[str], times: list[str] = ('now',), splash: bool = False) -> dict:
+def page_schema(medium: Medium, ids: list[str], characters: list[str], times: list[str] = ('now',), splash: bool = False,
+                pace: str | None = None) -> dict:
     """The shape a backend with constrained output can enforce, for a page that delivers `ids`. check_page still verifies everything."""
     string = {'type': 'string'}
     cited = {'type': 'array', 'items': _choice(ids)} if ids else {'type': 'array', 'maxItems': 0, 'items': string}
-    line = _object(speaker=_choice([*characters, 'narrator']), text=string, kind=_choice(KINDS),
+    line = _object(speaker=_choice([*characters, 'narrator']), text=string, kind=_choice(KINDS), style=_choice(SFX_STYLES), sound=string,
                    source=_choice(SOURCE_TYPES if ids else ['invented']),
                    anchor={'type': ['string', 'null'], 'enum': [*ids, None]} if ids else {'type': 'null'})
-    panel = _object(when=_choice([*dict.fromkeys(times), SAME_MOMENT]), shot=_choice(SHOTS), size=_choice(SIZES), description=string,
+    panel = _object(when=_choice([*dict.fromkeys(times), SAME_MOMENT]), shot=_choice(SHOTS), size=_choice(SIZES),
+                    camera=_choice(CAMERAS), transition=_choice(TRANSITIONS), location=string, time_of_day=_choice(TIMES_OF_DAY),
+                    lighting=string, mood=string, effects={'type': 'array', 'maxItems': 3, 'items': _choice(EFFECTS)}, description=string,
                     characters={'type': 'array', 'items': _object(id=_choice(characters), emotion=string)}, sources=cited,
                     dialogue={'type': 'array', 'maxItems': medium.max_lines_per_panel, 'items': line})
+    splash = splash or pace == 'splash'
+    lowest, highest = panel_bounds(medium, pace, len(times)) if pace else (medium.min_panels, medium.max_panels_per_page)
+    if pace == 'polyptych':
+        panel['properties']['polyptych'] = {'type': 'boolean'}
+        panel['required'].append('polyptych')
+        panel['properties']['dialogue']['maxItems'] = medium.max_lines_per_panel + 1
     if splash or len(times) == 1:
-        low, high = (1, 1) if splash else (medium.min_panels, medium.max_panels_per_page)
+        low, high = (1, 1) if splash else (lowest, highest)
         return _object(panels={'type': 'array', 'minItems': low, 'maxItems': high, 'items': panel})
     # Several story times: one list each, in order. `when` is then decided by which list a panel is in.
     del panel['properties']['when']
     panel['required'].remove('when')
-    low, high = -(-medium.min_panels // len(times)), max(1, medium.max_panels_per_page // len(times))
+    low, high = -(-lowest // len(times)), max(1, highest // len(times))
     return _object(**{f'part{n}_{time}': {'type': 'array', 'minItems': low, 'maxItems': max(low, high), 'items': panel}
                       for n, time in enumerate(times, 1)})
 
@@ -515,13 +623,20 @@ _WHEN_HELP = ('past, past_2 = separate flashbacks; now = the main story; future 
 
 def write_script(brief: str, generator, *, medium: str, pages: int, characters: list[str], structure: str = 'auto',
                  attempts: int = 5, splash_pages: tuple = (), examples: tuple = (), cues: dict | None = None,
-                 max_brief_chars: int = 6000) -> dict:
-    """Outline once, then write and verify one page at a time; only a failing page is rewritten."""
+                 max_brief_chars: int = 6000, descriptions: dict | None = None, paces: dict | None = None, outline_chunk: int = 8, resume: dict | None = None,
+                 on_page=None) -> dict:
+    """Outline the story in chunks, then write and verify one page at a time; only a failing page is rewritten.
+
+    Each page's pacing (how many panels, or a polyptych) is chosen in the outline; `paces` {page: pace} overrides it. For long
+    books no request grows with the number of pages: the outline is made `outline_chunk` pages at a time, and a page is told
+    only the nearby beats and the last lines. `on_page(state)` is called after every page and `resume=state` continues."""
     if not brief.strip(): raise ValueError('nonempty brief required')
-    if pages < 1: raise ValueError('at least one page required')
+    if pages is not None and pages < 1: raise ValueError('at least one page required')
     style = MEDIA[medium]
+    cast = {c: descriptions.get(c, '') for c in characters} if descriptions else None     # looks and manner, the same on every page
     anchors = extract_anchors(brief, cues)
     by_id = {a['id']: a for a in anchors}
+    pages = pages or suggest_pages(anchors)
     plan = assign_anchors(anchors, pages)
     times = plan_times(anchors, plan, structure)
     for n in splash_pages:
@@ -529,21 +644,45 @@ def write_script(brief: str, generator, *, medium: str, pages: int, characters: 
             raise ValueError(f'splash page {n} must exist and show one moment (it shows {times[n - 1] if 1 <= n <= pages else "nothing"})')
     shown = [{'description': x['description'], 'dialogue': x['dialogue']} for e in examples for x in e['panels']]   # not to be copied
     listing = lambda value: json.dumps(value, ensure_ascii=False)
-    decided = '\n'.join(f'page {n}: story time {" then ".join(t)}; delivers '
-                        f'{listing([by_id[i]["text"] for i in ids]) if ids else "nothing new, it develops the story"}'
-                        for n, (ids, t) in enumerate(zip(plan, times), 1))
-    outline = _ask(generator, _system(style),
-                   f'BRIEF:\n{brief}\nCHARACTERS: {characters}\nWhat each page delivers and its order of story time are already '
-                   f'decided ({_WHEN_HELP}):\n{decided}\n'
-                   f'Plan exactly {pages} pages: one beat for each, a sentence or two of what happens. No dialogue and no panel list in a beat.\n'
-                   'JSON: {"pages": [{"beat": str}]}',
-                   outline_schema(pages), lambda r: check_outline(r, pages), attempts)
-    beats = [_plain(p['beat']) for p in outline['pages']]
-    written, before = [], 'now'
+    paces = {**(paces or {}), **{n: 'splash' for n in splash_pages}}
+    if any(p not in PACES or not 1 <= n <= pages for n, p in paces.items()):
+        raise ValueError(f'paces maps page numbers to one of {tuple(PACES)}')
+    state = resume or {'beats': [], 'paces': [], 'pages': []}
+    beats, chosen = list(state['beats']), list(state['paces'])
+    while len(beats) < pages:
+        start, count = len(beats), min(outline_chunk, pages - len(beats))
+        decided = '\n'.join(f'page {n}: story time {" then ".join(times[n - 1])}; delivers '
+                            f'{listing([by_id[i]["text"] for i in plan[n - 1]]) if plan[n - 1] else "nothing new, it develops the story"}'
+                            + (f'; pacing {paces[n]}' if n in paces else '') for n in range(start + 1, start + count + 1))
+        # a long brief is not repeated whole for every chunk either
+        summary = brief if len(brief) <= max_brief_chars else brief[:max_brief_chars // 2] + ' … ' + brief[-max_brief_chars // 2:]
+        so_far = f'THE STORY SO FAR (last beats): {listing(beats[-4:])}\n' if beats else ''
+        outline = _ask(generator, _system(style),
+                       f'BRIEF:\n{summary}\nCHARACTERS: {characters}\n{so_far}'
+                       f'This is a book of {pages} pages. Now plan pages {start + 1} to {start + count}. What each delivers and its order of '
+                       f'story time are already decided ({_WHEN_HELP}):\n{decided}\n'
+                       f'Plan exactly {count} pages: for each a beat (a sentence or two of what happens, no dialogue, no panel list) '
+                       f'and a pace that fits it ({PACE_HELP}).\n'
+                       'JSON: {"pages": [{"beat": str, "pace": str}]}',
+                       outline_schema(count), lambda r, count=count: check_outline(r, count), attempts)
+        beats += [_plain(p['beat']) for p in outline['pages']]
+        chosen += [p.get('pace') if p.get('pace') in PACES else 'steady' for p in outline['pages']]
+    for n in range(1, pages + 1):
+        chosen[n - 1] = paces.get(n, chosen[n - 1])
+        if chosen[n - 1] == 'splash' and len(times[n - 1]) > 1:
+            chosen[n - 1] = 'calm'                              # a splash shows one moment
+    written, before = list(state['pages']), 'now'
+    for page in written:
+        before = next((x['when'] for x in reversed(page['panels']) if x['when'] != SAME_MOMENT), before)
     for n, (wanted, order) in enumerate(zip(plan, times), 1):
+        if n <= len(written):
+            continue
+        pace = chosen[n - 1]
         elsewhere = [a['text'] for a in anchors if a['kind'] == 'quote' and a['id'] not in wanted]
         quotes = [by_id[i]['text'] for i in wanted if by_id[i]['kind'] == 'quote']
-        story = [_cut_quotes(beat, elsewhere) for beat in beats]
+        near = range(max(0, n - 4), min(pages, n + 1))             # the last pages, this one and the next
+        story = {f'page {k + 1}': _cut_quotes(beats[k], elsewhere) for k in near}
+        low, high = panel_bounds(style, pace, len(order))
         here = [{k: by_id[i][k] for k in ('id', 'kind', 'text')} for i in wanted]
         earlier = [f'{x["speaker"]}: {x["text"]}' for p in written for panel in p['panels'] for x in panel['dialogue']][-12:]
         notes = [f'Letter each of these quotes in exactly one line, word for word, without quotation marks around it: {listing(quotes)}'] if quotes else []
@@ -557,31 +696,39 @@ def write_script(brief: str, generator, *, medium: str, pages: int, characters: 
         # A long brief is not repeated whole for every page: only what this page and its neighbours deliver.
         told = brief if len(brief) <= max_brief_chars else '\n'.join(
             by_id[i]['text'] for ids in plan[max(0, n - 2):n + 1] for i in ids if by_id[i]['kind'] == 'requirement')
-        splash = n in splash_pages
+        splash = pace == 'splash'
         if examples:
             notes.append(f'EXAMPLES of good panels (learn the form, do not copy the words): {listing(examples)}')
-        if splash:
-            notes.append('This is a SPLASH page: exactly one large panel.')
+        notes.append(f'PACING: {pace}, {low if low == high else f"{low} to {high}"} panels. {PACE_HELP}.')
+        if pace == 'polyptych':
+            notes.append('Set "polyptych": true on 2 to 4 consecutive panels and false on the others; in each of those give every '
+                         'character drawn their own speech or thought line.')
         page = _ask(generator, _system(style),
-                    f'BRIEF:\n{told}\nCHARACTERS: {characters}\nSTORY PLAN: {listing(story)}\nLINES SO FAR: {listing(earlier)}\n'
-                    f'Write page {n}: {story[n - 1]}\nANCHORS FOR THIS PAGE, to be delivered in this order: {listing(here)}\n'
+                    f'BRIEF:\n{told}\nCHARACTERS: {listing(cast) if cast else characters}\nPAGE {n} OF {pages}\nNEARBY BEATS: {listing(story)}\nLINES SO FAR: {listing(earlier)}\n'
+                    f'Write page {n}: {story[f"page {n}"]}\nANCHORS FOR THIS PAGE, to be delivered in this order: {listing(here)}\n'
                     + '\n'.join(notes) +
-                    f'\nPAGE CRAFT: {style.craft}\nEvery panel is a new picture; never repeat a line. {style.min_panels} to {style.max_panels_per_page} panels, '
+                    f'\nPAGE CRAFT: {style.craft}\nEvery panel is a new picture; never repeat a line. '
                     f'{style.max_lines_per_panel} lines per panel, {style.max_words_per_line} words per line. shot: {list(SHOTS)}; '
-                    f'size: {list(SIZES)}; kind: {list(KINDS)} (sfx is a sound word, not a sentence); source: {list(SOURCE_TYPES)}; '
+                    f'size: {list(SIZES)}; camera: {list(CAMERAS)}; transition from the panel before: {list(TRANSITIONS)}; '
+                    f'time_of_day: {list(TIMES_OF_DAY)}; effects (0 to 3): {list(EFFECTS)}; kind: {list(KINDS)} ({BALLOON_HELP}); '
+                    f'for sfx, text is the sound word, sound says what makes it and style is one of {list(SFX_STYLES)}; source: {list(SOURCE_TYPES)}; '
                     'anchor is null for invented lines.\n'
-                    'JSON: {"panels": [{"when": str, "shot": str, "size": str, "description": str, "characters": [{"id": id, '
-                    '"emotion": str}], "sources": [id], "dialogue": [{"speaker": id or "narrator", "text": str, "kind": str, '
-                    '"source": str, "anchor": id or null}]}]}',
-                    page_schema(style, list(wanted), list(characters), order, splash),
-                    lambda r, wanted=wanted, order=order, before=before, splash=splash: check_page(
-                        r, wanted, anchors, style, characters, order, before, shown + [x for p in written for x in p['panels']], splash),
+                    'description is what we see happen: who is where, doing what, with which expression and background.\n'
+                    'JSON: {"panels": [{"when": str, "shot": str, "size": str, "camera": str, "transition": str, "location": str, '
+                    '"time_of_day": str, "lighting": str, "mood": str, "effects": [str], "description": str, "characters": '
+                    '[{"id": id, "emotion": str}], "sources": [id], "dialogue": [{"speaker": id or "narrator", "text": str, '
+                    '"kind": str, "style": str, "sound": str, "source": str, "anchor": id or null}]}]}',
+                    page_schema(style, list(wanted), list(characters), order, splash, pace),
+                    lambda r, wanted=wanted, order=order, before=before, splash=splash, pace=pace: check_page(
+                        r, wanted, anchors, style, characters, order, before, shown + [x for p in written for x in p['panels']], splash, pace),
                     attempts)
         if splash:
             page['panels'][0]['size'] = 'large'
-        written.append({'beat': beats[n - 1], 'anchors': wanted, 'times': order, 'splash': splash, 'removed': page['removed'],
+        written.append({'beat': beats[n - 1], 'anchors': wanted, 'times': order, 'splash': splash, 'pace': pace, 'removed': page['removed'],
                         'panels': page['panels']})
         before = next((x['when'] for x in reversed(page['panels']) if x['when'] != SAME_MOMENT), before)
+        if on_page:
+            on_page({'beats': beats, 'paces': chosen, 'pages': written})
 
     flat = [(n, i, panel) for n, page in enumerate(written) for i, panel in enumerate(page['panels'])]
     for (n, i, panel), (relation, source) in zip(flat, link_times([panel['when'] for _, _, panel in flat])):
@@ -611,17 +758,32 @@ def report(script: dict) -> dict:
             'relations': dict(Counter(p['relation'] for p in panels if p.get('relation'))), 'trace': traced}
 
 
-def tiers(sizes: list[str]) -> tuple[list[int], list[float]]:
+def tiers(sizes: list[str], groups: list | None = None) -> tuple[list[int], list[float]]:
     """(panels per tier, tier height weights) in reading order: a large panel takes a tier of its own, small ones sit side by side."""
-    counts, weights, room = [], [], 0
-    for size in sizes:
+    counts, weights, room, previous = [], [], 0, None
+    for size, group in zip(sizes, groups or [None] * len(sizes)):
         share, weight = SIZES[size]
-        if share > room:
+        if group:                                   # the sub-panels of a polyptych share one row, alone
+            share = 0
+            if group != previous:
+                counts.append(0); weights.append(weight); room = 0
+        elif previous or share > room:
             counts.append(0); weights.append(weight); room = 6
+        previous = group
         counts[-1] += 1
         room -= share
         weights[-1] = max(weights[-1], weight)
     return counts, weights
+
+
+def art_prompt(panel: dict) -> str:
+    """One line describing the picture, for an artist or an image model. Lettering is left out: it is added afterwards."""
+    say = lambda value: str(value or '').replace('_', ' ')
+    acting = ', '.join(f'{c["id"]} {c["emotion"]}' for c in panel['characters'] if str(c.get('emotion') or '').strip())
+    parts = (f'{say(panel["shot"])} shot, {say(panel.get("camera") or "eye_level")}', panel['description'].rstrip('.'), acting,
+             panel.get('location'), say(panel.get('time_of_day')).replace('unspecified', ''), panel.get('lighting'), panel.get('mood'),
+             ', '.join(say(x) for x in panel.get('effects', [])))
+    return '. '.join(str(p) for p in parts if p) + '.'
 
 
 def to_storyboard(script: dict) -> dict:
@@ -631,7 +793,7 @@ def to_storyboard(script: dict) -> dict:
     for n, page in enumerate(script['pages']):
         panels = []
         for panel in page['panels']:
-            entry = {'prompt': f'{panel["shot"].replace("_", " ")} shot. {panel["description"]}',
+            entry = {'prompt': art_prompt(panel),
                      'characters': [c['id'] for c in panel['characters']],
                      'states': {c['id']: {'emotion': str(c['emotion']).strip()} for c in panel['characters'] if str(c.get('emotion') or '').strip()},
                      'dialogue': [[x['speaker'], x['text'], *LETTERING[x['kind']]] for x in panel['dialogue']],
@@ -642,8 +804,10 @@ def to_storyboard(script: dict) -> dict:
                 entry['layout_type'] = 'splash'
             if panel.get('relation'):
                 entry.update(temporal_relation=panel['relation'], temporal_source=panel['source'], temporal_evidence=panel['evidence'])
+            if panel.get('polyptych'):
+                entry.update(layout_type='polyptych_divided', composition_group=f'page_{n}_polyptych_{panel["polyptych"]}')
             panels.append(entry)
-        counts, weights = tiers([panel['size'] for panel in page['panels']])
+        counts, weights = tiers([panel['size'] for panel in page['panels']], [panel.get('polyptych') for panel in page['panels']])
         pages.append({'page_id': f'page_{n}', 'color_mode': medium.color_mode, 'reading_direction': medium.reading_direction,
                       'screentone': medium.name == 'manga', 'tier_counts': counts, 'tier_weights': weights, 'panels': panels})
     return {'pages': pages}
@@ -658,12 +822,20 @@ def to_screenplay(script: dict) -> str:
         out.append(f'\n## Page {n}')
         for i, panel in enumerate(page['panels'], 1):
             kind, _, number = panel.get('time', 'now').partition('_')
-            mark = ' '.join(filter(None, (marks.get(kind), number)))
-            out.append(f'\n**Panel {i}** ({panel["size"]}, {panel["shot"].replace("_", " ")})' + (f' **{mark}**' if mark else ''))
+            mark = ' '.join(filter(None, (marks.get(kind), number, f'POLYPTYCH {panel["polyptych"]}' if panel.get('polyptych') else None)))
+            words = lambda key: str(panel.get(key) or '').replace('_', ' ')
+            out.append(f'\n**Panel {i}** ({panel["size"]}, {words("shot")}, {words("camera") or "eye level"})' + (f' **{mark}**' if mark else ''))
+            setting = ', '.join(filter(None, (words('location'), words('time_of_day').replace('unspecified', ''), words('lighting'))))
+            notes = '; '.join(f'{label}: {value}' for label, value in (
+                ('Setting', setting), ('Mood', words('mood')), ('Effects', ', '.join(x.replace('_', ' ') for x in panel.get('effects', []))),
+                ('Transition', words('transition'))) if value)
+            if notes:
+                out.append(f'_{notes}_')
             acting = ', '.join(f'{c["id"]}: {c["emotion"]}' for c in panel['characters'] if str(c.get('emotion') or '').strip())
             out.append(panel['description'] + (f' _({acting})_' if acting else ''))
             out.append('')
             for x in panel['dialogue']:
                 label = {'caption': 'CAPTION', 'sfx': 'SFX'}.get(x['kind']) or x['speaker'].upper() + ('' if x['kind'] == 'speech' else f' ({x["kind"]})')
-                out.append(f'- **{label}:** {x["text"]}' + (' _(your words)_' if x['source'] == 'verbatim' else ''))
+                detail = ', '.join(filter(None, (x.get('sound'), x.get('style')))) if x['kind'] == 'sfx' else ''
+                out.append(f'- **{label}:** {x["text"]}' + (f' _[{detail}]_' if detail else '') + (' _(your words)_' if x['source'] == 'verbatim' else ''))
     return '\n'.join(out) + '\n'
