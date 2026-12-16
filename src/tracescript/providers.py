@@ -8,7 +8,8 @@ import urllib.request
 
 # name -> (endpoint, environment variable holding the key). Gemini offers the same request shape as OpenAI.
 ENDPOINTS = {'openai': ('https://api.openai.com/v1', 'OPENAI_API_KEY'),
-             'gemini': ('https://generativelanguage.googleapis.com/v1beta/openai', 'GEMINI_API_KEY')}
+             'gemini': ('https://generativelanguage.googleapis.com/v1beta/openai', 'GEMINI_API_KEY'),
+             'hfapi': ('https://router.huggingface.co/v1', 'HF_TOKEN')}      # Hugging Face Inference Providers
 
 
 class OpenAICompatibleModel:

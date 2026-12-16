@@ -16,9 +16,8 @@ from __future__ import annotations
 import hmac
 import os
 from typing import Literal
-from urllib.parse import parse_qs
 
-from tracescript import tools
+from tracescript import keys, tools
 
 INSTRUCTIONS = ('tracescript writes chronological, non-linear stories as paged comic and manga scripts. Story time '
                 '(now, past, future, meanwhile, dream, loop) is planned per panel, and every panel records how it relates in '
@@ -84,51 +83,64 @@ def build(model: str | None = None):
     return server
 
 
-def guard(app, token: str, session_paths: tuple = ()):
-    """ASGI wrapper: every HTTP request must carry the token, as a bearer header or as ?key=. Lifespan events pass.
-    `session_paths` (SSE's /messages/) pass too: they only work with the random session id that an authorised /sse
-    request was given."""
+def guard(app, check, session_paths: tuple = ()):
+    """ASGI wrapper: every HTTP request must carry a key, as a bearer header or as ?key=. `check` is the one shared token,
+    or a function from a key to an account (tracescript.keys.KeyStore.verify), which is then set as keys.CURRENT for the
+    request. Lifespan events pass. `session_paths` (SSE's /messages/) pass too: they only work with the random session id
+    that an authorised /sse request was given."""
     async def guarded(scope, receive, send):
         if scope['type'] == 'http' and not scope.get('path', '').startswith(session_paths or ('\0',)):
-            headers = dict(scope.get('headers') or [])
-            given = headers.get(b'authorization', b'').decode('latin-1')
-            key = parse_qs(scope.get('query_string', b'').decode('latin-1')).get('key', [''])[0]
-            if not (hmac.compare_digest(given.encode(), f'Bearer {token}'.encode()) or hmac.compare_digest(key.encode(), token.encode())):
-                body = b'{"error": "missing or wrong token"}'
+            headers = {k.decode('latin-1').lower(): v.decode('latin-1') for k, v in scope.get('headers') or []}
+            given = keys.bearer(headers, scope.get('query_string', b'').decode('latin-1'))
+            account = check(given) if callable(check) else (
+                {'user': 'token'} if given and hmac.compare_digest(given.encode(), str(check).encode()) else None)
+            if account:
+                keys.CURRENT.set(account)
+            else:
+                body = b'{"error": "missing, wrong or revoked key"}'
                 await send({'type': 'http.response.start', 'status': 401,
                             'headers': [(b'content-type', b'application/json'), (b'www-authenticate', b'Bearer')]})
                 await send({'type': 'http.response.body', 'body': body})
                 return
         await app(scope, receive, send)
+    guarded.inner = app                     # the MCP app, whose lifespan a host app must run when it mounts this one
     return guarded
 
 
-def http_app(model: str | None = None, host: str = '127.0.0.1', transport: str = 'streamable-http'):
-    """The remote app, behind the token when TRACESCRIPT_MCP_TOKEN is set: streamable HTTP (stateless) at /mcp, or the
-    older SSE transport at /sse for clients that only speak that."""
+def http_app(model=None, host: str = '127.0.0.1', transport: str = 'streamable-http', store=None, path: str = '/mcp'):
+    """The remote app: streamable HTTP (stateless) at /mcp, or the older SSE transport at /sse. With a key store
+    (tracescript.keys.KeyStore) every request needs one of its keys and each script is charged to that key's owner;
+    otherwise TRACESCRIPT_MCP_TOKEN, when set, is the one key."""
+    model = model or os.environ.get('TRACESCRIPT_MODEL')
+    if store is not None and model:
+        model = keys.metered(store, model)
     server = build(model)
-    token = os.environ.get('TRACESCRIPT_MCP_TOKEN', '')
+    check = store.verify if store is not None else os.environ.get('TRACESCRIPT_MCP_TOKEN', '')
     if transport == 'sse':
         try:
             app = server.sse_app(host=host)
         except TypeError:
             server.settings.host = host
             app = server.sse_app()
-        return guard(app, token, ('/messages/',)) if token else app
+        return guard(app, check, ('/messages/',)) if check else app
     try:
-        app = server.streamable_http_app(stateless_http=True, host=host)          # mcp 2.x
+        app = server.streamable_http_app(stateless_http=True, host=host, streamable_http_path=path)  # mcp 2.x
     except TypeError:                                                           # mcp 1.x keeps these in settings
         server.settings.stateless_http, server.settings.host = True, host
         app = server.streamable_http_app()
-    return guard(app, token) if token else app
+    return guard(app, check) if check else app
 
 
-def run(model: str | None = None, transport: str = 'stdio', host: str = '127.0.0.1', port: int = 8766) -> None:
+def run(model: str | None = None, transport: str = 'stdio', host: str = '127.0.0.1', port: int = 8766,
+        keys_path: str | None = None) -> None:
     if transport == 'stdio':
         build(model).run()
         return
-    if host not in ('127.0.0.1', 'localhost', '::1') and not os.environ.get('TRACESCRIPT_MCP_TOKEN'):
-        raise RuntimeError('set TRACESCRIPT_MCP_TOKEN before serving MCP on a non-local address')
+    store = keys.KeyStore(keys_path) if keys_path else None
+    if host not in ('127.0.0.1', 'localhost', '::1') and store is None and not os.environ.get('TRACESCRIPT_MCP_TOKEN'):
+        raise RuntimeError('set TRACESCRIPT_MCP_TOKEN, or give --keys, before serving MCP on a non-local address')
     import uvicorn
-    print(f'tracescript MCP on http://{host}:{port}/{"sse" if transport == "sse" else "mcp"}  (model: {model or os.environ.get("TRACESCRIPT_MODEL") or "none"})', flush=True)
-    uvicorn.run(http_app(model, host, transport), host=host, port=port, log_level='warning', proxy_headers=True, forwarded_allow_ips='*')
+    print(f'tracescript MCP on http://{host}:{port}/{"sse" if transport == "sse" else "mcp"}  '
+          f'(model: {model or os.environ.get("TRACESCRIPT_MODEL") or "none"}{", per-user keys" if store else ""})', flush=True)
+    uvicorn.run(http_app(model, host, transport, store), host=host, port=port, log_level='warning', proxy_headers=True,
+                forwarded_allow_ips='*')
