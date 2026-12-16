@@ -1,4 +1,4 @@
-"""Command line: tracescript write | verify | draw."""
+"""Command line: tracescript write | verify | draw | serve | mcp."""
 from __future__ import annotations
 
 import argparse
@@ -9,7 +9,7 @@ from tracescript import render, scriptkit, scriptwriter
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog='tracescript', description='Traceable comic and manga scripts from your text.')
+    parser = argparse.ArgumentParser(prog='tracescript', description='Chronological, non-linear stories as comic and manga scripts.')
     commands = parser.add_subparsers(dest='command', required=True)
     write = commands.add_parser('write', help='write a script from a brief or a screenplay')
     write.add_argument('input', help='a text file, or - for standard input')
@@ -26,9 +26,27 @@ def main(argv=None) -> int:
         command.add_argument('scripts', type=Path, help='a scripts.jsonl file')
         if name == 'draw':
             command.add_argument('--out', type=Path, default=Path('pages'))
+    serve = commands.add_parser('serve', help='run the JSON HTTP API (see tracescript.server)')
+    serve.add_argument('--host', default='127.0.0.1')
+    serve.add_argument('--port', type=int, default=8765)
+    serve.add_argument('--model', help='the model requests write with')
+    serve.add_argument('--allow-any-model', action='store_true', help='let each request name its own model')
+    mcp = commands.add_parser('mcp', help='run the MCP server for assistants (needs tracescript[mcp])')
+    mcp.add_argument('--model', help='default: TRACESCRIPT_MODEL')
+    mcp.add_argument('--transport', choices=('stdio', 'streamable-http'), default='stdio')
+    mcp.add_argument('--host', default='127.0.0.1')
+    mcp.add_argument('--port', type=int, default=8766)
     args = parser.parse_args(argv)
 
     try:
+        if args.command == 'serve':
+            from tracescript import server
+            server.serve(args.host, args.port, args.model, args.allow_any_model)
+            return 0
+        if args.command == 'mcp':
+            from tracescript import mcp_server
+            mcp_server.run(args.model, args.transport, args.host, args.port)
+            return 0
         if args.command == 'write':
             brief = sys.stdin.read() if args.input == '-' else Path(args.input).read_text(encoding='utf-8')
             characters = [c.strip() for c in args.characters.split(',') if c.strip()]

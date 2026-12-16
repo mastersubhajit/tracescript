@@ -5,13 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "tracescript"
 dynamic = ["version"]
-description = "Traceable comic and manga script writing from a short brief or a screenplay, with any local or hosted LLM."
+description = "A chronological, non-linear story script writer: comic and manga scripts that keep their timeline, from a brief or a screenplay, with any LLM."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "The tracescript authors" }]
-keywords = ["comics", "manga", "script", "screenplay", "llm", "storyboard", "provenance", "nlp"]
+keywords = ["comics", "manga", "script", "screenplay", "llm", "storyboard", "non-linear", "timeline", "flashback", "mcp", "nlp"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
@@ -33,6 +33,7 @@ dependencies = []
 [project.optional-dependencies]
 hf = ["torch", "transformers"]
 anthropic = ["anthropic"]
+mcp = ["mcp>=1.2"]
 test = ["pytest"]
 release = ["build", "twine"]
 
