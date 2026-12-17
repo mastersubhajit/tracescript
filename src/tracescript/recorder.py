@@ -27,7 +27,8 @@ def trainable(source: str) -> bool:
 
 class Recorder:
     """Wraps a generator. A record is written once its answer has been judged (scriptwriter._ask fills the prompt's `verdict`),
-    that is when the next request arrives or the recorder is closed."""
+    that is when the same thread sends its next request or the recorder is closed. Safe to share between threads, as
+    scriptkit.write_many does."""
 
     def __init__(self, generator, path, *, source: str, keep: str = 'all'):
         if keep not in ('all', 'accepted'):
@@ -36,7 +37,7 @@ class Recorder:
             raise ValueError('name the model that answers in source, for example "Qwen/Qwen3.5-27B"')
         self.generator, self.path, self.source, self.keep = generator, Path(path), source, keep
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self._pending, self._lock = None, threading.Lock()
+        self._pending, self._lock = {}, threading.Lock()      # thread id -> (record, verdict) not yet judged
 
     def __call__(self, prompt: dict) -> str:
         raw = self.generator(prompt)
@@ -44,15 +45,15 @@ class Recorder:
                   'system': prompt['system'], 'user': prompt['user'], 'schema': prompt.get('schema'), 'answer': raw,
                   'time': round(time.time(), 3)}
         with self._lock:
-            self._flush()
-            self._pending = (record, prompt.get('verdict'))
+            thread = threading.get_ident()
+            self._flush(thread)
+            self._pending[thread] = (record, prompt.get('verdict'))
         return raw
 
-    def _flush(self) -> None:
-        if self._pending is None:
+    def _flush(self, thread) -> None:
+        if thread not in self._pending:
             return
-        record, verdict = self._pending
-        self._pending = None
+        record, verdict = self._pending.pop(thread)
         verdict = verdict if isinstance(verdict, dict) and 'accepted' in verdict else None
         record.update(accepted=verdict['accepted'] if verdict else None, problems=(verdict or {}).get('problems', []),
                       gaps=(verdict or {}).get('gaps', []))
@@ -63,7 +64,8 @@ class Recorder:
 
     def close(self) -> None:
         with self._lock:
-            self._flush()
+            for thread in list(self._pending):
+                self._flush(thread)
 
     def __enter__(self):
         return self
