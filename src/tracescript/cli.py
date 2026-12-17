@@ -22,6 +22,7 @@ def main(argv=None) -> int:
     write.add_argument('--structure', choices=scriptwriter.STRUCTURES, default='auto')
     write.add_argument('--drafts', type=int, default=1)
     write.add_argument('--out', type=Path, default=Path('script'), help='output folder')
+    write.add_argument('--record', type=Path, metavar='FILE', help='append every request, answer and checker verdict here (JSON lines)')
     for name, about in (('verify', 'check a saved script against its brief'), ('draw', 'draw page thumbnails of a saved script')):
         command = commands.add_parser(name, help=about)
         command.add_argument('scripts', type=Path, help='a scripts.jsonl file')
@@ -86,9 +87,18 @@ def main(argv=None) -> int:
         if args.command == 'write':
             brief = sys.stdin.read() if args.input == '-' else Path(args.input).read_text(encoding='utf-8')
             characters = [c.strip() for c in args.characters.split(',') if c.strip()]
-            script = scriptkit.write(brief, args.model, medium=args.medium, pages=args.pages, characters=characters,
-                                     structure=args.structure, drafts=args.drafts,
-                                     descriptions=dict(d.split('=', 1) for d in args.describe if '=' in d))
+            model = scriptkit.load_model(args.model)
+            if args.record:
+                from tracescript.recorder import Recorder
+                prefix, _, name = args.model.partition(':')
+                model = Recorder(model, args.record, source=args.model if prefix in ('anthropic', 'gemini') else name or args.model)
+            try:
+                script = scriptkit.write(brief, model, medium=args.medium, pages=args.pages, characters=characters,
+                                         structure=args.structure, drafts=args.drafts,
+                                         descriptions=dict(d.split('=', 1) for d in args.describe if '=' in d))
+            finally:
+                if args.record:
+                    model.close()
             args.out.mkdir(parents=True, exist_ok=True)
             scriptkit.save_scripts([script], args.out / 'scripts.jsonl')
             (args.out / 'script.md').write_text(scriptwriter.to_screenplay(script), encoding='utf-8')
