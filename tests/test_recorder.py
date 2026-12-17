@@ -65,3 +65,16 @@ def test_the_command_line_records_with_the_model_name_as_source(tmp_path):
     records = recorder.load(path)
     assert records and {r['source'] for r in records} == {'Qwen/Qwen3.5-9B'}
     assert code in (0, 1)
+
+
+def test_threads_sharing_a_recorder_keep_their_own_verdicts(tmp_path):
+    from tracescript import scriptkit
+    model, _ = fake_model(sw.extract_anchors(BRIEF), fail_second_page=True)
+    path = tmp_path / 'calls.jsonl'
+    jobs = [{'id': str(i), 'brief': BRIEF, 'medium': 'manga', 'pages': 2, 'characters': ['lily'], 'polish': 0,
+             'dialogue_first': False} for i in range(6)]
+    with recorder.Recorder(model, path, source='qwen') as wrapped:
+        results = scriptkit.write_many(jobs, wrapped, max_workers=3)
+    assert all('script' in r for r in results)
+    records = recorder.load(path)
+    assert len(records) == 24 and sum(r['accepted'] is False for r in records) == 6
