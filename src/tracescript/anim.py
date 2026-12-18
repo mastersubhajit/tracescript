@@ -105,23 +105,29 @@ def play(seconds: float = 2.6, fps: int = 24, stream=None) -> None:
     stream = stream if stream is not None else sys.stderr
     if not supported(stream):
         return
-    width = max(END + 6, min(shutil.get_terminal_size((80, 24)).columns - 1, 46))
+    avail = shutil.get_terminal_size((80, 24)).columns - 1
+    if avail < END + 6:                                  # too narrow to draw in place -> skip
+        return
+    width = min(avail, 46)
     rate = (END + 1) / max(0.3, seconds * 0.55)          # finish writing about halfway through
     delay = 1.0 / max(1, fps)
-    stream.write('\x1b[?25l')                            # hide the cursor
-    stream.write('\n' * ROWS)                            # reserve the rows
     try:
+        stream.write('\x1b[?25l')                        # hide the cursor
+        stream.write('\n' * ROWS)                        # reserve the rows
         for i in range(max(1, int(seconds * fps))):
             stream.write(f'\x1b[{ROWS}F')                # back to the top of the block
             for line in _frame(i * delay, width, rate):
                 stream.write('\x1b[2K' + line + '\n')    # clear the row, then draw it
             stream.flush()
             time.sleep(delay)
-    except (KeyboardInterrupt, OSError):
+    except OSError:                                      # e.g. a closed pipe; let Ctrl-C through
         pass
     finally:
-        stream.write(RESET + '\x1b[?25h')               # restore the cursor
-        stream.flush()
+        try:
+            stream.write(RESET + '\x1b[?25h')            # restore the cursor
+            stream.flush()
+        except OSError:
+            pass
 
 
 def banner(stream=None) -> None:

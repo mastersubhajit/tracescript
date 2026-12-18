@@ -1,6 +1,9 @@
 """The terminal intro animation: a robot builds the wordmark, and it stays silent when it should."""
 import io
 import re
+import types
+
+import pytest
 
 from tracescript import anim
 
@@ -76,6 +79,38 @@ def test_play_is_silent_without_a_terminal():
     out = io.StringIO()
     anim.play(seconds=0.1, stream=out)                       # not a tty -> no-op
     assert out.getvalue() == ''
+
+
+def _colour_env(monkeypatch):
+    for var in ('NO_COLOR', 'TRACESCRIPT_NO_ANIM', 'CI'):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv('TERM', 'xterm-256color')
+
+
+def test_play_skips_a_terminal_too_narrow_to_fit(monkeypatch):
+    _colour_env(monkeypatch)
+    monkeypatch.setattr(anim.shutil, 'get_terminal_size',
+                        lambda *a: types.SimpleNamespace(columns=anim.END + 2, lines=24))
+    out = _FakeTTY()
+    anim.play(seconds=0.1, stream=out)
+    assert out.getvalue() == ''                              # nothing drawn, cursor never hidden
+
+
+def test_play_lets_ctrl_c_through_but_restores_the_cursor(monkeypatch):
+    _colour_env(monkeypatch)
+
+    class _InterruptingTTY(_FakeTTY):
+        _n = 0
+        def write(self, s):
+            self._n += 1
+            if self._n == 4:                                 # part way through the first frame
+                raise KeyboardInterrupt
+            return super().write(s)
+
+    out = _InterruptingTTY()
+    with pytest.raises(KeyboardInterrupt):
+        anim.play(seconds=0.5, stream=out)
+    assert '\x1b[?25h' in out.getvalue()                     # the finally block restored the cursor
 
 
 def test_banner_plain_without_a_terminal():
