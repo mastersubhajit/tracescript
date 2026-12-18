@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src="https://github.com/mastersubhajit/tracescript/blob/main/docs/intro.svg?raw=true" width="620" alt="tracescript running in the terminal: a scribbler drawing panels along the story timeline">
+  <img src="https://github.com/mastersubhajit/tracescript/blob/main/docs/intro.svg?raw=true" width="620" alt="A robot runs across the terminal and builds the tracescript logo">
 </p>
 
 # Table of Contents
