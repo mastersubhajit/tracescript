@@ -1,0 +1,630 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="588" height="142" viewBox="0 0 588 142" role="img" aria-label="tracescript terminal animation">
+<style>.fr{opacity:0;animation:ts 2.857s steps(1) infinite}@keyframes ts{0%{opacity:1}2.5000%{opacity:1}2.5001%{opacity:0}100%{opacity:0}}@media (prefers-reduced-motion: reduce){.fr{animation:none}.fr:first-of-type{opacity:1}}text{font-family:ui-monospace, 'DejaVu Sans Mono', 'Courier Prime', 'Courier New', monospace;font-size:16px;white-space:pre}</style>
+<rect width="588" height="142" rx="8" fill="#020703" stroke="#10301a"/>
+<circle cx="18" cy="20" r="5" fill="#ff5f56"/><circle cx="36" cy="20" r="5" fill="#ffc53d"/><circle cx="54" cy="20" r="5" fill="#39ff6a"/>
+<text x="572" y="25" text-anchor="end" fill="#577a62" font-family="ui-monospace, 'DejaVu Sans Mono', 'Courier Prime', 'Courier New', monospace" font-size="12px">tracescript</text>
+<g class="fr" style="animation-delay:0.000s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="54.4" y="56" fill="#39ff6a" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="54.4" y="78" fill="#39ff6a" textLength="67.2" lengthAdjust="spacingAndGlyphs">\(^ᴥ^)/</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="64.0" y="100" fill="#39ff6a" textLength="9.6" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="102.4" y="100" fill="#39ff6a" textLength="9.6" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-0.071s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="73.6" y="56" fill="#39ff6a" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="73.6" y="78" fill="#39ff6a" textLength="67.2" lengthAdjust="spacingAndGlyphs">\(^ᴥ^)/</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="54.4" y="100" fill="#ffc53d" textLength="19.2" lengthAdjust="spacingAndGlyphs">✦✦</text>
+<text x="83.2" y="100" fill="#39ff6a" textLength="9.6" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="121.6" y="100" fill="#39ff6a" textLength="9.6" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-0.143s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="102.4" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="102.4" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="54.4" y="100" fill="#ff7828" textLength="19.2" lengthAdjust="spacingAndGlyphs">**</text>
+<text x="73.6" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="102.4" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="131.2" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-0.214s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="121.6" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="121.6" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="54.4" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">+***</text>
+<text x="92.8" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="121.6" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="150.4" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-0.286s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="150.4" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="150.4" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="54.4" y="100" fill="#22663a" textLength="28.8" lengthAdjust="spacingAndGlyphs">·++</text>
+<text x="83.2" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">+***</text>
+<text x="121.6" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="150.4" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="179.2" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-0.357s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="169.6" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="169.6" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="54.4" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">···++</text>
+<text x="102.4" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">+***</text>
+<text x="140.8" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="169.6" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="198.4" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-0.429s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="198.4" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="198.4" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="83.2" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">···++</text>
+<text x="131.2" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">+***</text>
+<text x="169.6" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="198.4" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="227.2" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-0.500s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="217.6" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="217.6" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="102.4" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">···++</text>
+<text x="150.4" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">+***</text>
+<text x="188.8" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="217.6" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="246.4" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-0.571s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="246.4" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="246.4" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="131.2" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">···++</text>
+<text x="179.2" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">+***</text>
+<text x="217.6" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="246.4" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="275.2" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-0.643s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="265.6" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="265.6" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="150.4" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">···++</text>
+<text x="198.4" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">+***</text>
+<text x="236.8" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="265.6" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="294.4" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-0.714s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="294.4" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="294.4" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="179.2" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">···++</text>
+<text x="227.2" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">+***</text>
+<text x="265.6" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="294.4" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="323.2" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-0.786s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="313.6" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="313.6" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="198.4" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">···++</text>
+<text x="246.4" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">+***</text>
+<text x="284.8" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="313.6" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="342.4" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-0.857s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="332.8" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="332.8" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="217.6" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">···++</text>
+<text x="265.6" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">+***</text>
+<text x="304.0" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="332.8" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="361.6" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-0.929s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="361.6" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="361.6" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="246.4" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">···++</text>
+<text x="294.4" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">+***</text>
+<text x="332.8" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="361.6" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="390.4" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-1.000s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="380.8" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="380.8" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="265.6" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">···++</text>
+<text x="313.6" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">+***</text>
+<text x="352.0" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="380.8" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="409.6" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-1.071s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="409.6" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="409.6" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="294.4" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">···++</text>
+<text x="342.4" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">+***</text>
+<text x="380.8" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="409.6" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="438.4" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-1.143s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="428.8" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="428.8" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="313.6" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">···++</text>
+<text x="361.6" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">+***</text>
+<text x="400.0" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="428.8" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="457.6" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-1.214s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="457.6" y="56" fill="#39ff6a" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="457.6" y="78" fill="#39ff6a" textLength="67.2" lengthAdjust="spacingAndGlyphs">\(^ᴥ^)/</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="342.4" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">···++</text>
+<text x="390.4" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">+***</text>
+<text x="428.8" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="467.2" y="100" fill="#39ff6a" textLength="9.6" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="505.6" y="100" fill="#39ff6a" textLength="9.6" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-1.286s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="457.6" y="56" fill="#39ff6a" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="457.6" y="78" fill="#39ff6a" textLength="67.2" lengthAdjust="spacingAndGlyphs">\(^ᴥ^)/</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="467.2" y="100" fill="#39ff6a" textLength="9.6" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="505.6" y="100" fill="#39ff6a" textLength="9.6" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="515.2" y="100" fill="#ffc53d" textLength="19.2" lengthAdjust="spacingAndGlyphs">✦✦</text>
+<text x="534.4" y="100" fill="#ff7828" textLength="9.6" lengthAdjust="spacingAndGlyphs">*</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-1.357s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="428.8" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="428.8" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="428.8" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="448.0" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">\o</text>
+<text x="476.8" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="505.6" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">***+</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-1.429s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="409.6" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="409.6" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="409.6" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="428.8" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">\o</text>
+<text x="457.6" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="486.4" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">***+</text>
+<text x="524.8" y="100" fill="#22663a" textLength="19.2" lengthAdjust="spacingAndGlyphs">++</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-1.500s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="380.8" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="380.8" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="380.8" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="400.0" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">\o</text>
+<text x="428.8" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="457.6" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">***+</text>
+<text x="496.0" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">++···</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-1.571s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="361.6" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="361.6" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="361.6" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="380.8" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">\o</text>
+<text x="409.6" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="438.4" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">***+</text>
+<text x="476.8" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">++···</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-1.643s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="332.8" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="332.8" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="332.8" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="352.0" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">\o</text>
+<text x="380.8" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="409.6" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">***+</text>
+<text x="448.0" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">++···</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-1.714s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="313.6" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="313.6" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="313.6" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="332.8" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">\o</text>
+<text x="361.6" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="390.4" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">***+</text>
+<text x="428.8" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">++···</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-1.786s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="294.4" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="294.4" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="294.4" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="313.6" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">\o</text>
+<text x="342.4" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="371.2" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">***+</text>
+<text x="409.6" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">++···</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-1.857s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="265.6" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="265.6" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="265.6" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="284.8" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">\o</text>
+<text x="313.6" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="342.4" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">***+</text>
+<text x="380.8" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">++···</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-1.929s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="246.4" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="246.4" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="246.4" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="265.6" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">\o</text>
+<text x="294.4" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="323.2" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">***+</text>
+<text x="361.6" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">++···</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-2.000s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="217.6" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="217.6" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="217.6" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="236.8" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">\o</text>
+<text x="265.6" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="294.4" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">***+</text>
+<text x="332.8" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">++···</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-2.071s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="198.4" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="198.4" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="198.4" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="217.6" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">\o</text>
+<text x="246.4" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="275.2" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">***+</text>
+<text x="313.6" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">++···</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-2.143s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="169.6" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="169.6" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="169.6" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="188.8" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">\o</text>
+<text x="217.6" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="246.4" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">***+</text>
+<text x="284.8" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">++···</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-2.214s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="150.4" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="150.4" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="150.4" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="169.6" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">\o</text>
+<text x="198.4" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="227.2" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">***+</text>
+<text x="265.6" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">++···</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-2.286s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="121.6" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="121.6" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="121.6" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="140.8" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">\o</text>
+<text x="169.6" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="198.4" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">***+</text>
+<text x="236.8" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">++···</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-2.357s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="102.4" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="102.4" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="102.4" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="121.6" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">\o</text>
+<text x="150.4" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="179.2" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">***+</text>
+<text x="217.6" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">++···</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-2.429s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="73.6" y="56" fill="#39ff6a" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="73.6" y="78" fill="#39ff6a" textLength="67.2" lengthAdjust="spacingAndGlyphs">\(^ᴥ^)/</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="83.2" y="100" fill="#39ff6a" textLength="9.6" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="121.6" y="100" fill="#39ff6a" textLength="9.6" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="131.2" y="100" fill="#ffc53d" textLength="19.2" lengthAdjust="spacingAndGlyphs">✦✦</text>
+<text x="150.4" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">***+</text>
+<text x="188.8" y="100" fill="#22663a" textLength="48.0" lengthAdjust="spacingAndGlyphs">++···</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-2.500s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="54.4" y="56" fill="#39ff6a" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="54.4" y="78" fill="#39ff6a" textLength="67.2" lengthAdjust="spacingAndGlyphs">\(^ᴥ^)/</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="64.0" y="100" fill="#39ff6a" textLength="9.6" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="102.4" y="100" fill="#39ff6a" textLength="9.6" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-2.571s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="73.6" y="56" fill="#39ff6a" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="73.6" y="78" fill="#39ff6a" textLength="67.2" lengthAdjust="spacingAndGlyphs">\(^ᴥ^)/</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="54.4" y="100" fill="#ffc53d" textLength="19.2" lengthAdjust="spacingAndGlyphs">✦✦</text>
+<text x="83.2" y="100" fill="#39ff6a" textLength="9.6" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="121.6" y="100" fill="#39ff6a" textLength="9.6" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-2.643s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="102.4" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="102.4" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="54.4" y="100" fill="#ff7828" textLength="19.2" lengthAdjust="spacingAndGlyphs">**</text>
+<text x="73.6" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="102.4" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="131.2" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-2.714s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="121.6" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="121.6" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="54.4" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">+***</text>
+<text x="92.8" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="121.6" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="150.4" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+<g class="fr" style="animation-delay:-2.786s">
+<text x="16.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="150.4" y="56" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(\_/)</text>
+<text x="544.0" y="56" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">┌─┐</text>
+<text x="16.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="150.4" y="78" fill="#d2f0dc" textLength="48.0" lengthAdjust="spacingAndGlyphs">(•ᴥ•)</text>
+<text x="544.0" y="78" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">│≡│</text>
+<text x="16.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="54.4" y="100" fill="#22663a" textLength="28.8" lengthAdjust="spacingAndGlyphs">·++</text>
+<text x="83.2" y="100" fill="#ff7828" textLength="38.4" lengthAdjust="spacingAndGlyphs">+***</text>
+<text x="121.6" y="100" fill="#ffc53d" textLength="28.8" lengthAdjust="spacingAndGlyphs">✦✦✦</text>
+<text x="150.4" y="100" fill="#d2f0dc" textLength="19.2" lengthAdjust="spacingAndGlyphs">o/</text>
+<text x="179.2" y="100" fill="#d2f0dc" textLength="9.6" lengthAdjust="spacingAndGlyphs">✎</text>
+<text x="544.0" y="100" fill="#39ff6a" textLength="28.8" lengthAdjust="spacingAndGlyphs">└─┘</text>
+<text x="16.0" y="122" fill="#22663a" textLength="556.8" lengthAdjust="spacingAndGlyphs">─past─────────────────────────────────────────────────now─</text>
+</g>
+</svg>
