@@ -19,6 +19,10 @@
   <img alt="status: alpha" src="https://img.shields.io/badge/status-alpha-ffc53d?labelColor=06140b">
 </p>
 
+<p align="center">
+  <img src="https://github.com/mastersubhajit/tracescript/blob/main/docs/intro.svg?raw=true" width="620" alt="tracescript running in the terminal: a scribbler drawing panels along the story timeline">
+</p>
+
 # Table of Contents
 
 - [Introduction](#introduction)
@@ -114,6 +118,7 @@ Panel 1 (medium, wide, eye level)
 ### Command line
 
 ```bash
+tracescript intro                                # say hello (also played when you run tracescript on its own)
 tracescript write story.txt --model ollama:gemma3 --medium manga --out out   # add --characters mei,ren to fix the cast
 tracescript verify out/scripts.jsonl
 tracescript draw out/scripts.jsonl --out pages
@@ -137,6 +142,8 @@ git clone https://github.com/mastersubhajit/tracescript
 cd tracescript
 pip install -e ".[test]"
 ```
+
+Run `tracescript` with no arguments (or `tracescript intro`) to see it say hello in your terminal. It stays quiet when output is piped, or when `NO_COLOR` or `TRACESCRIPT_NO_ANIM` is set.
 
 Or skip the install entirely: the hosted [tracescript Space](https://huggingface.co/spaces/mastersubhajit/tracescript) lets you sign in with Hugging Face, make an API key, and use tracescript from your own tools over MCP or the JSON API — see [Use It in AI Assistants](#use-it-in-ai-assistants).
 
