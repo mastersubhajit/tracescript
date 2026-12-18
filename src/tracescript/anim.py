@@ -2,7 +2,7 @@
 
 A little robot runs across the terminal and builds the tracescript logo in its wake: the wordmark is
 typed out letter by letter under the robot's build beam, in tracescript's colours, with a blinking
-cursor just like the logo. It mirrors the animated logo in the README (docs/intro.svg).
+cursor just like the logo.
 
 It plays when you run ``tracescript`` with no command, ``tracescript intro``, or at the start of
 ``tracescript write`` (so ``uvx tracescript`` greets you too). It writes to stderr, so piping stdout
