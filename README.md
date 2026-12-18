@@ -19,10 +19,6 @@
   <img alt="status: alpha" src="https://img.shields.io/badge/status-alpha-ffc53d?labelColor=06140b">
 </p>
 
-<p align="center">
-  <img src="https://github.com/mastersubhajit/tracescript/blob/main/docs/intro.svg?raw=true" width="620" alt="A robot runs across the terminal and builds the tracescript logo">
-</p>
-
 # Table of Contents
 
 - [Introduction](#introduction)
