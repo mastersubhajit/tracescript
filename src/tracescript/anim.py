@@ -1,13 +1,13 @@
 """A tiny, zero-dependency terminal animation for the command line.
 
-A little scribbler runs back and forth along the story timeline, between two stacks of pages,
-dragging a comet trail and cheering each time it reaches an end, in tracescript's colours. It
-plays when you run ``tracescript`` with no command, ``tracescript intro``, or at the start of
-``tracescript write`` (so ``uvx tracescript`` greets you too).
+A little robot runs across the terminal and builds the tracescript logo in its wake: the wordmark is
+typed out letter by letter under the robot's build beam, in tracescript's colours, with a blinking
+cursor just like the logo. It mirrors the animated logo in the README (docs/intro.svg).
 
-It writes to stderr, so piping stdout stays clean, and it quietly does nothing when the output
-is not a terminal, or when ``NO_COLOR``, ``TRACESCRIPT_NO_ANIM`` or ``CI`` is set. Nothing here
-is imported by the library's hot paths; it costs nothing until it is called.
+It plays when you run ``tracescript`` with no command, ``tracescript intro``, or at the start of
+``tracescript write`` (so ``uvx tracescript`` greets you too). It writes to stderr, so piping stdout
+stays clean, and does nothing when the output is not a terminal, or when ``NO_COLOR``,
+``TRACESCRIPT_NO_ANIM`` or ``CI`` is set. Nothing here is imported by the library's hot paths.
 """
 from __future__ import annotations
 
@@ -16,21 +16,17 @@ import shutil
 import sys
 import time
 
-# tracescript's terminal palette (the same greens and amber as the Space).
+# tracescript's terminal palette (the same greens and amber as the logo).
 GREEN = (57, 255, 106)
 DIM = (34, 102, 58)
 AMBER = (255, 197, 61)
-ORANGE = (255, 120, 40)
 INK = (210, 240, 220)
 RESET = '\x1b[0m'
 
-# The runner, three rows tall, facing each way, plus a cheer it does at either end.
-RUN_RIGHT = ('(\\_/)', '(\u2022\u1d25\u2022)', 'o/ \u270e')      # o/ ✎
-RUN_LEFT = ('(\\_/)', '(\u2022\u1d25\u2022)', '\u270e \\o')      # ✎ \o
-CHEER = ('(\\_/)', '\\(^\u1d25^)/', ' o   o')
-RUNNER_W = 7                                                      # widest runner row (the cheer)
-BOOK = ('\u250c\u2500\u2510', '\u2502\u2261\u2502', '\u2514\u2500\u2518')  # ┌─┐ │≡│ └─┘
-TRAIL = ('\u2726', '*', '+', '\u00b7')                           # ✦ * + ·  (newest to oldest)
+WORD = 'tracescript'
+WORDSTART = 2                                            # column where the wordmark begins
+END = WORDSTART + len(WORD)                              # column just past the last letter
+ROWS = 5                                                 # robot (3) + wordmark + baseline
 
 
 def _rgb(colour) -> str:
@@ -58,53 +54,42 @@ def _cell(grid, colour, row, col, text, width):
             grid[row][at] = (char, colour)
 
 
-def _grid(t: float, width: int, span_speed: float) -> list[list[tuple]]:
-    """The scene at time `t` seconds, as four rows of (char, colour) cells."""
-    left = 4                                             # after the left book and a gap
-    right = width - 4 - RUNNER_W                         # before the right book
-    span = max(1, right - left)
-    phase = (t * span_speed) % 2.0                       # 0..2: out and back
-    going_right = phase < 1.0
-    along = phase if going_right else 2.0 - phase        # 0..1 triangle wave
-    x = left + along * span
-    at_end = along < 0.06 or along > 0.94                # cheering at a page stack
+def _grid(t: float, width: int, rate: float) -> list[list[tuple]]:
+    """The scene at time `t` seconds, as five rows of (char, colour) cells. `rate` is columns/second."""
+    rows = [[(' ', INK) for _ in range(width)] for _ in range(ROWS)]
+    x = max(2.0, min(float(END + 1), t * rate))          # the robot's centre column; parks at the word's end
+    here = int(round(x))
+    done = here >= END
+    revealed = max(0, min(len(WORD), here - WORDSTART))   # letters already written (left of the beam)
 
-    rows = [[(' ', INK) for _ in range(width)] for _ in range(4)]
+    for col in range(width):                             # the baseline
+        rows[4][col] = ('\u2500', DIM)                   # ─
 
-    # The ground: the story's timeline.
-    for col in range(width):
-        rows[3][col] = ('\u2500', DIM)                  # ─
-    _cell(rows, DIM, 3, 1, 'past', width)
-    _cell(rows, DIM, 3, width - 4, 'now', width)
+    for i in range(revealed):                            # the wordmark, built so far
+        fresh = i == revealed - 1 and not done
+        _cell(rows, AMBER if fresh else GREEN, 3, WORDSTART + i, WORD[i], width)
 
-    # A stack of pages at each end — what the scribbler runs between.
-    for r in range(3):
-        _cell(rows, GREEN, r, 0, BOOK[r], width)
-        _cell(rows, GREEN, r, width - 3, BOOK[r], width)
+    cursor = END if done else min(END, here)             # a block cursor, like the logo's
+    if (not done) or int(t * 2) % 2 == 0:
+        _cell(rows, AMBER, 3, cursor, '\u2588', width)   # █
 
-    # The comet trail of drawn panels, streaming out behind the runner (the way it came from).
-    body = int(round(x))
-    start, step = (body - 1, -1) if going_right else (body + 5, 1)
-    for k in range(1, 13):
-        col = start + step * (k - 1)
-        if not left <= col <= right + RUNNER_W:
-            continue
-        glyph = TRAIL[min(len(TRAIL) - 1, (k - 1) * len(TRAIL) // 12)]
-        colour = AMBER if k <= 3 else (ORANGE if k <= 7 else DIM)
-        _cell(rows, colour, 2, col, glyph, width)
-
-    # The runner.
-    art = CHEER if at_end else (RUN_RIGHT if going_right else RUN_LEFT)
-    for r, line in enumerate(art):
-        _cell(rows, GREEN if at_end else INK, r, int(round(x)), line, width)
+    left = here - 2                                       # robot is 5 wide, beam at its centre
+    eyes = '^\u203f^' if done else '\u2022\u203f\u2022'   # [^‿^] when finished, else [•‿•]
+    _cell(rows, GREEN, 0, left, '  \u2577  ', width)      # antenna  ╷
+    _cell(rows, GREEN, 1, left, '[' + eyes + ']', width)  # head
+    _cell(rows, AMBER, 1, left + 1, eyes[0], width)       # left eye
+    _cell(rows, AMBER, 1, left + 3, eyes[2], width)       # right eye
+    _cell(rows, AMBER, 2, left + 2, '\u257d', width)      # the build nozzle  ╽
+    if int(t * 3) % 2 == 0:
+        _cell(rows, AMBER, 0, left + 2, '\u2577', width)  # the antenna tip blinks
 
     return rows
 
 
-def _frame(t: float, width: int, span_speed: float) -> list[str]:
-    """One frame at time `t` seconds, as four ready-to-print coloured rows."""
+def _frame(t: float, width: int, rate: float) -> list[str]:
+    """One frame at time `t` seconds, as ready-to-print coloured rows."""
     out = []
-    for row in _grid(t, width, span_speed):
+    for row in _grid(t, width, rate):
         parts, pen = [], None
         for char, colour in row:
             if colour != pen:
@@ -115,20 +100,20 @@ def _frame(t: float, width: int, span_speed: float) -> list[str]:
     return out
 
 
-def play(seconds: float = 3.2, fps: int = 24, stream=None) -> None:
-    """Play the animation in place, then leave the final frame. A no-op when not supported."""
+def play(seconds: float = 2.6, fps: int = 24, stream=None) -> None:
+    """Play the animation in place, then leave the finished logo. A no-op when not supported."""
     stream = stream if stream is not None else sys.stderr
     if not supported(stream):
         return
-    width = max(30, min(shutil.get_terminal_size((80, 24)).columns - 1, 76))
-    span_speed = 0.8                                     # timeline crossings per second
+    width = max(END + 6, min(shutil.get_terminal_size((80, 24)).columns - 1, 46))
+    rate = (END + 1) / max(0.3, seconds * 0.55)          # finish writing about halfway through
     delay = 1.0 / max(1, fps)
     stream.write('\x1b[?25l')                            # hide the cursor
-    stream.write('\n' * 4)                               # reserve four rows
+    stream.write('\n' * ROWS)                            # reserve the rows
     try:
         for i in range(max(1, int(seconds * fps))):
-            stream.write('\x1b[4F')                      # back to the top of the block
-            for line in _frame(i * delay, width, span_speed):
+            stream.write(f'\x1b[{ROWS}F')                # back to the top of the block
+            for line in _frame(i * delay, width, rate):
                 stream.write('\x1b[2K' + line + '\n')    # clear the row, then draw it
             stream.flush()
             time.sleep(delay)
@@ -150,6 +135,6 @@ def banner(stream=None) -> None:
     stream.flush()
 
 
-def splash(seconds: float = 1.3, stream=None) -> None:
+def splash(seconds: float = 1.6, stream=None) -> None:
     """A short play used at the start of a run."""
     play(seconds=seconds, stream=stream)
