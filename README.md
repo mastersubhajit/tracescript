@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+  <a href="https://pypi.org/project/tracescript/"><img alt="PyPI" src="https://img.shields.io/pypi/v/tracescript?color=39ff6a&labelColor=06140b"></a>
   <a href="https://github.com/mastersubhajit/tracescript/actions/workflows/test.yml"><img alt="tests" src="https://github.com/mastersubhajit/tracescript/actions/workflows/test.yml/badge.svg"></a>
   <a href="https://github.com/mastersubhajit/tracescript/blob/main/LICENSE"><img alt="licence: Apache 2.0" src="https://img.shields.io/badge/licence-Apache%202.0-39ff6a?labelColor=06140b"></a>
   <img alt="python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-39ff6a?labelColor=06140b">
@@ -136,6 +137,8 @@ git clone https://github.com/mastersubhajit/tracescript
 cd tracescript
 pip install -e ".[test]"
 ```
+
+Or skip the install entirely: the hosted [tracescript Space](https://huggingface.co/spaces/mastersubhajit/tracescript) lets you sign in with Hugging Face, make an API key, and use tracescript from your own tools over MCP or the JSON API — see [Use It in AI Assistants](#use-it-in-ai-assistants).
 
 ## Using Different Models
 
@@ -284,6 +287,7 @@ It runs over stdio by default; `--transport streamable-http --port 8766` serves 
 
 | Platform | Add tracescript |
 |---|---|
+| Hosted — no install | sign in to the [tracescript Space](https://huggingface.co/spaces/mastersubhajit/tracescript), make a key under **Your API keys**, then use `https://mastersubhajit-tracescript.hf.space/mcp?key=<key>` in any MCP client, or the JSON API at `https://mastersubhajit-tracescript.hf.space/v1/…` (OpenAPI at `/v1/openapi.json`) |
 | Claude Desktop | one-click extension: `python scripts/build_mcpb.py`, then open `dist/tracescript-0.1.0.mcpb` |
 | Claude Code | `claude plugin marketplace add mastersubhajit/tracescript` then `claude plugin install tracescript@tracescript` |
 | Gemini CLI | `gemini extensions install https://github.com/mastersubhajit/tracescript` |
@@ -294,7 +298,7 @@ It runs over stdio by default; `--transport streamable-http --port 8766` serves 
 | Le Chat, Open WebUI, LM Studio, Zed, Cline, Goose, LangChain, LlamaIndex, OpenAI Agents SDK | MCP, OpenAPI or function calling: [docs/platforms.md](https://github.com/mastersubhajit/tracescript/blob/main/docs/platforms.md) |
 | Any model API with tools (DeepSeek, Grok, Mistral, Qwen, Groq, OpenRouter, Ollama, vLLM) | `tracescript.tools.schemas("openai")` and `tracescript.tools.call(name, arguments)`, no MCP needed |
 
-The web apps need tracescript on a server with HTTPS: `tracescript mcp --transport streamable-http --host 0.0.0.0` with `TRACESCRIPT_MCP_TOKEN` set, or the `Dockerfile`. Step-by-step setup for each platform is in [docs/integrations.md](https://github.com/mastersubhajit/tracescript/blob/main/docs/integrations.md), and the API's OpenAPI description is [docs/openapi.json](https://github.com/mastersubhajit/tracescript/blob/main/docs/openapi.json).
+The hosted Space in the first row already serves this over HTTPS with per‑user keys, so most people need no server. To run your own, the web apps need tracescript on a server with HTTPS: `tracescript mcp --transport streamable-http --host 0.0.0.0` with `TRACESCRIPT_MCP_TOKEN` set, or the `Dockerfile`. Step-by-step setup for each platform is in [docs/integrations.md](https://github.com/mastersubhajit/tracescript/blob/main/docs/integrations.md), and the API's OpenAPI description is [docs/openapi.json](https://github.com/mastersubhajit/tracescript/blob/main/docs/openapi.json).
 
 ## Benchmark
 
