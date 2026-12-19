@@ -1,8 +1,7 @@
 name: publish
 on:
   release:
-    types: [published]          # a GitHub release uploads to PyPI and attaches the .mcpb
-  workflow_dispatch:            # a manual run uploads to TestPyPI, as a dry run
+    types: [published]          # publishing a GitHub release uploads to PyPI and attaches the .mcpb
 permissions:
   contents: read
 jobs:
@@ -18,8 +17,7 @@ jobs:
         run: |
           python -m build
           twine check --strict dist/*.whl dist/*.tar.gz
-      - name: The tag matches the package version
-        if: github.event_name == 'release'
+      - name: The release tag matches the package version
         run: test "${GITHUB_REF_NAME#v}" = "$(python -c 'import tracescript; print(tracescript.__version__)')"
       - name: Build the Claude Desktop .mcpb into build/ (kept out of dist/, so PyPI never sees it)
         run: python scripts/build_mcpb.py build
@@ -31,28 +29,12 @@ jobs:
         with:
           name: mcpb
           path: build/*.mcpb
-  testpypi:
-    if: github.event_name == 'workflow_dispatch'
-    needs: build
-    runs-on: ubuntu-latest
-    environment: testpypi
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          repository-url: https://test.pypi.org/legacy/
   pypi:
-    if: github.event_name == 'release'
     needs: build
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
-      id-token: write
+      id-token: write          # trusted publishing to pypi.org (no API token needed)
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -60,7 +42,6 @@ jobs:
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
   release-mcpb:                  # attach the Claude Desktop bundle to the GitHub release
-    if: github.event_name == 'release'
     needs: build
     runs-on: ubuntu-latest
     permissions:
