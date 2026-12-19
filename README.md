@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/tracescript/"><img alt="PyPI" src="https://img.shields.io/pypi/v/tracescript?color=39ff6a&labelColor=06140b"></a>
+  <a href="https://pypi.org/project/tracescript/"><img alt="PyPI" src="https://img.shields.io/pypi/v/tracescript?color=39ff6a&amp;labelColor=06140b"></a>
   <a href="https://github.com/mastersubhajit/tracescript/actions/workflows/test.yml"><img alt="tests" src="https://github.com/mastersubhajit/tracescript/actions/workflows/test.yml/badge.svg"></a>
   <a href="https://github.com/mastersubhajit/tracescript/blob/main/LICENSE"><img alt="licence: Apache 2.0" src="https://img.shields.io/badge/licence-Apache%202.0-39ff6a?labelColor=06140b"></a>
   <img alt="python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-39ff6a?labelColor=06140b">
