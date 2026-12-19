@@ -40,7 +40,11 @@ jobs:
         with:
           name: dist
           path: dist/
+      - name: Upload only the wheel and sdist (twine rejects anything else, e.g. the .mcpb)
+        run: find dist -maxdepth 1 -type f ! -name '*.whl' ! -name '*.tar.gz' -print -delete
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
   release-mcpb:                  # attach the Claude Desktop bundle to the GitHub release
     needs: build
     runs-on: ubuntu-latest
