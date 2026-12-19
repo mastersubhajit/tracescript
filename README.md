@@ -301,6 +301,7 @@ It runs over stdio by default; `--transport streamable-http --port 8766` serves 
 | Le Chat, Open WebUI, LM Studio, Zed, Cline, Goose, LangChain, LlamaIndex, OpenAI Agents SDK | MCP, OpenAPI or function calling: [docs/platforms.md](https://github.com/mastersubhajit/tracescript/blob/main/docs/platforms.md) |
 | Any model API with tools (DeepSeek, Grok, Mistral, Qwen, Groq, OpenRouter, Ollama, vLLM) | `tracescript.tools.schemas("openai")` and `tracescript.tools.call(name, arguments)`, no MCP needed |
 
+The web apps need tracescript on a server with HTTPS: `tracescript mcp --transport streamable-http --host 0.0.0.0` with `TRACESCRIPT_MCP_TOKEN` set, or the `Dockerfile`. Step-by-step setup for each platform is in [docs/integrations.md](https://github.com/mastersubhajit/tracescript/blob/main/docs/integrations.md), and the API's OpenAPI description is [docs/openapi.json](https://github.com/mastersubhajit/tracescript/blob/main/docs/openapi.json).
 The hosted Space in the first row already serves this over HTTPS with per‑user keys, so most people need no server. To run your own, the web apps need tracescript on a server with HTTPS: `tracescript mcp --transport streamable-http --host 0.0.0.0` with `TRACESCRIPT_MCP_TOKEN` set, or the `Dockerfile`. Step-by-step setup for each platform is in [docs/integrations.md](https://github.com/mastersubhajit/tracescript/blob/main/docs/integrations.md), and the API's OpenAPI description is [docs/openapi.json](https://github.com/mastersubhajit/tracescript/blob/main/docs/openapi.json).
 
 ## Benchmark

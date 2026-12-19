@@ -739,7 +739,10 @@ def _with_lines(schema: dict, staged: bool) -> dict:
     return schema
 
 
-def _ask(generator, system: str, user: str, schema: dict, check, attempts: int, soft=None, polish: int = 2) -> dict:
+def _ask(generator, system: str, user: str, schema: dict, check, attempts: int, soft=None, polish: int = 2, task: str = '') -> dict:
+    """Ask until `check` passes. Each prompt carries `task` (director, outline, talk or page) and an empty `verdict` dict that is
+    filled in once the answer is judged ({"accepted": bool, "problems": [...]}), so a wrapper such as recorder.Recorder can
+    keep answers together with what the checkers said about them."""
     problems, rejected, best = [], '', None
     for attempt in range(attempts):
         note = ''
@@ -748,14 +751,17 @@ def _ask(generator, system: str, user: str, schema: dict, check, attempts: int, 
             # attempts write afresh and are only told what went wrong.
             before = f'Your previous answer was rejected:\n{rejected}\n' if attempt == 1 else 'Earlier answers were rejected. '
             note = f'\n{before}Write the complete JSON again without these problems:\n- ' + '\n- '.join(problems)
-        raw = generator({'system': system, 'user': user + note, 'schema': schema, 'attempt': attempt})
+        verdict = {}
+        raw = generator({'system': system, 'user': user + note, 'schema': schema, 'attempt': attempt, 'task': task, 'verdict': verdict})
         try:
             reply = parse_reply(raw)
             problems = check(reply)
         except (ValueError, TypeError, KeyError, AttributeError, IndexError) as error:
             problems = [f'invalid reply: {error}']
+        verdict.update(accepted=not problems, problems=list(problems))
         if not problems:
             gaps = soft(reply) if soft else []
+            verdict['gaps'] = list(gaps)
             if not gaps:
                 return reply
             if best is None or len(gaps) < len(best[1]):
@@ -813,7 +819,7 @@ def direct(brief: str, generator, *, characters: list[str] = (), cues: dict | No
                      '"none"). Use a time other than now only when the story really leaves the present.\n'
                      'JSON: {"characters": [{"name": str, "look": str}], "sentences": [{"id": str, "time": str, "viewpoint": str}]}',
                      schema, lambda r: [] if isinstance(r.get('sentences'), list) and isinstance(r.get('characters'), list)
-                     else ['give both "characters" and "sentences"'], attempts)
+                     else ['give both "characters" and "sentences"'], attempts, task='director')
         for c in reply['characters']:
             if isinstance(c, dict) and _names([c.get('name')]):
                 name = _names([c.get('name')])[0]
@@ -905,7 +911,7 @@ def write_script(brief: str, generator, *, medium: str, pages: int | None = None
                        'detail a scene needs, without contradicting the brief) '
                        f'and a pace that fits it ({PACE_HELP}).\n'
                        'JSON: {"pages": [{"beat": str, "talk": [str], "pace": str}]}',
-                       outline_schema(count), lambda r, count=count: check_outline(r, count), attempts)
+                       outline_schema(count), lambda r, count=count: check_outline(r, count), attempts, task='outline')
         beats += [_plain(p['beat']) for p in outline['pages']]
         talks += [[str(x) for x in p.get('talk') or []][:6] for p in outline['pages']]
         chosen += [p.get('pace') if p.get('pace') in PACES else 'steady' for p in outline['pages']]
@@ -980,7 +986,7 @@ def write_script(brief: str, generator, *, medium: str, pages: int | None = None
                           talk_schema(floor, ceiling, list(wanted), list(characters)),
                           lambda r, wanted=wanted, floor=floor, ahead=ahead: check_talk(r, anchors, wanted, style, floor, characters, ahead,
                                                                                         shown + [x for p in written for x in p['panels']]),
-                          attempts)
+                          attempts, task='talk')
                 conversation = spoken['lines']
             except ValueError:
                 conversation = []                           # no usable conversation: the page writes its own dialogue
@@ -1019,7 +1025,8 @@ def write_script(brief: str, generator, *, medium: str, pages: int | None = None
                         '[{"id": id, "emotion": str}], "sources": [id], "dialogue": [{"speaker": id or "narrator", "text": str, '
                         '"kind": str, "style": str, "sound": str, "source": str, "anchor": id or null}]}]}',
                         _with_lines(page_schema(style, list(wanted), list(characters), order, splash, pace), bool(conversation)),
-                        judge, attempts, soft=(lambda r, pace=pace: craft_gaps(r, anchors, style, pace)) if polish else None, polish=polish)
+                        judge, attempts, soft=(lambda r, pace=pace: craft_gaps(r, anchors, style, pace)) if polish else None, polish=polish,
+                        task='page')
         try:
             page = stage_page()
         except ValueError:
