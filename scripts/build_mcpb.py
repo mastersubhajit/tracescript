@@ -1,9 +1,10 @@
-"""Build dist/tracescript-<version>.mcpb, a one-click Claude Desktop extension (MCP Bundle, uv runtime).
+"""Build tracescript-<version>.mcpb, a one-click Claude Desktop extension (MCP Bundle, uv runtime).
 
-    python scripts/build_mcpb.py
+    python scripts/build_mcpb.py [OUTPUT_DIR]
 
-The bundle holds the package source and pyproject.toml; Claude Desktop installs the dependencies with uv. The manifest's
-version is set from tracescript.__version__.
+The bundle is written to OUTPUT_DIR (default ``dist``). The publish workflow passes ``build`` so the bundle stays out of
+``dist`` and is never sent to PyPI. The bundle holds the package source and pyproject.toml; Claude Desktop installs the
+dependencies with uv. The manifest's version is set from tracescript.__version__.
 """
 import json
 import re
@@ -20,8 +21,8 @@ def main() -> int:
     version = re.search(r"__version__ = '([^']+)'", (ROOT / 'src/tracescript/__init__.py').read_text()).group(1)
     manifest = json.loads((HERE / 'manifest.json').read_text())
     manifest['version'] = version
-    out = ROOT / 'dist' / f'tracescript-{version}.mcpb'
-    out.parent.mkdir(exist_ok=True)
+    out = ROOT / (sys.argv[1] if len(sys.argv) > 1 else 'dist') / f'tracescript-{version}.mcpb'
+    out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as bundle:
         bundle.writestr('manifest.json', json.dumps(manifest, indent=2) + '\n')
         bundle.write(HERE / 'icon.png', 'icon.png')

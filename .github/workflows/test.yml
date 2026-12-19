@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install build twine && python -m build && twine check --strict dist/*
+      - run: pip install build twine && python -m build && twine check --strict dist/*.whl dist/*.tar.gz
       - name: The built wheel installs and runs on its own
         run: |
           python -m venv /tmp/clean && /tmp/clean/bin/pip install dist/*.whl
