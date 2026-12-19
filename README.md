@@ -178,7 +178,8 @@ API keys are read from the environment only. The hosted providers are tested aga
 `when` places the panel in story time and `relation` says how it follows the earlier panel it is placed against. Every `anchor` names a span of your brief (`"a2"` is characters 38 to 90 above), and `tracescript.verify(script)` checks the whole script against it.
 
 <p align="center"><img src="https://github.com/mastersubhajit/tracescript/blob/main/docs/source-tracing.svg?raw=true" width="900" alt="Each line of a script linked to the words of the brief it came from"></p>
- `scriptwriter.report(script)` counts your words, adapted and invented lines, repairs and time relations.
+
+`tracescript.report(script)` counts your words, adapted and invented lines, repairs and time relations.
 
 | | |
 |---|---|
@@ -301,7 +302,6 @@ It runs over stdio by default; `--transport streamable-http --port 8766` serves 
 | Le Chat, Open WebUI, LM Studio, Zed, Cline, Goose, LangChain, LlamaIndex, OpenAI Agents SDK | MCP, OpenAPI or function calling: [docs/platforms.md](https://github.com/mastersubhajit/tracescript/blob/main/docs/platforms.md) |
 | Any model API with tools (DeepSeek, Grok, Mistral, Qwen, Groq, OpenRouter, Ollama, vLLM) | `tracescript.tools.schemas("openai")` and `tracescript.tools.call(name, arguments)`, no MCP needed |
 
-The web apps need tracescript on a server with HTTPS: `tracescript mcp --transport streamable-http --host 0.0.0.0` with `TRACESCRIPT_MCP_TOKEN` set, or the `Dockerfile`. Step-by-step setup for each platform is in [docs/integrations.md](https://github.com/mastersubhajit/tracescript/blob/main/docs/integrations.md), and the API's OpenAPI description is [docs/openapi.json](https://github.com/mastersubhajit/tracescript/blob/main/docs/openapi.json).
 The hosted Space in the first row already serves this over HTTPS with per‑user keys, so most people need no server. To run your own, the web apps need tracescript on a server with HTTPS: `tracescript mcp --transport streamable-http --host 0.0.0.0` with `TRACESCRIPT_MCP_TOKEN` set, or the `Dockerfile`. Step-by-step setup for each platform is in [docs/integrations.md](https://github.com/mastersubhajit/tracescript/blob/main/docs/integrations.md), and the API's OpenAPI description is [docs/openapi.json](https://github.com/mastersubhajit/tracescript/blob/main/docs/openapi.json).
 
 ## Benchmark
