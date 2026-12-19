@@ -11,7 +11,8 @@ from tracescript import render, scriptkit, scriptwriter
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog='tracescript', description='Chronological, non-linear stories as comic and manga scripts.')
-    commands = parser.add_subparsers(dest='command', required=True)
+    commands = parser.add_subparsers(dest='command')
+    commands.add_parser('intro', help='play the intro animation')
     write = commands.add_parser('write', help='write a script from a brief or a screenplay')
     write.add_argument('input', help='a text file, or - for standard input')
     write.add_argument('--model', required=True, help='ollama:NAME, hf:PATH, openai:NAME, gemini:NAME or anthropic:NAME')
@@ -53,6 +54,18 @@ def main(argv=None) -> int:
     call.add_argument('--model', help='default: TRACESCRIPT_MODEL')
     args = parser.parse_args(argv)
 
+    if args.command is None:                             # `tracescript` on its own: greet, then show help
+        from tracescript import anim
+        anim.play()
+        anim.banner()
+        parser.print_help()
+        return 0
+    if args.command == 'intro':
+        from tracescript import anim
+        anim.play(seconds=6.0)
+        anim.banner()
+        return 0
+
     try:
         if args.command == 'serve':
             from tracescript import server
@@ -85,6 +98,8 @@ def main(argv=None) -> int:
             mcp_server.run(args.model, args.transport, args.host, args.port, args.keys)
             return 0
         if args.command == 'write':
+            from tracescript import anim
+            anim.splash()                                # a short greeting while the run gets going
             brief = sys.stdin.read() if args.input == '-' else Path(args.input).read_text(encoding='utf-8')
             characters = [c.strip() for c in args.characters.split(',') if c.strip()]
             model = scriptkit.load_model(args.model)
