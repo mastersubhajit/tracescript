@@ -28,7 +28,8 @@ The model that writes the script is yours to choose (`ollama:gemma3`, `gemini:ge
 | Mistral Le Chat, Open WebUI, LM Studio, Zed, Cline, Goose, LangChain, DeepSeek, Grok and more | see [platforms.md](platforms.md) | either |
 
 The local routes need [uv](https://docs.astral.sh/uv/), which installs tracescript's dependencies on first start (the
-first start can take a minute). While the GitHub repository is private, only people who can read it can install from it.
+first start can take a minute). tracescript is on PyPI, so `pip install tracescript` and `uvx` work for anyone; no
+install at all is needed for the [hosted Space](#hosted-on-the-tracescript-space).
 
 ## Local
 
@@ -51,7 +52,7 @@ Claude Code asks for the model and API keys when the plugin is enabled. Without 
 claude mcp add tracescript -e TRACESCRIPT_MODEL=ollama:gemma3 -- uvx --from "tracescript[mcp]" tracescript mcp
 ```
 
-(`uvx --from "tracescript[mcp]"` works once tracescript is on PyPI. Before that, use `tracescript mcp` from a clone where you ran `pip install -e ".[mcp]"`.)
+(`uvx --from "tracescript[mcp]" tracescript mcp` runs it straight from PyPI with no clone. From a checkout, use `tracescript mcp` after `pip install -e ".[mcp]"`.)
 
 ### Gemini CLI
 
@@ -83,6 +84,21 @@ VS Code (GitHub Copilot) uses `.vscode/mcp.json` with a `servers` key instead of
 ## Remote
 
 ChatGPT, Claude on the web and the Gemini app connect only to servers on the internet, over HTTPS.
+
+### Hosted on the tracescript Space
+
+The easiest remote route is the hosted [tracescript Space](https://huggingface.co/spaces/mastersubhajit/tracescript):
+there is no server to run. Sign in with Hugging Face, open **Your API keys**, and make a key (each account gets its own
+monthly token budget, shared by MCP and the JSON API). Then point your client at:
+
+| Use | Endpoint |
+|---|---|
+| MCP client (Claude, ChatGPT, Gemini, Cursor, …) | `https://mastersubhajit-tracescript.hf.space/mcp?key=<key>` |
+| JSON API | `https://mastersubhajit-tracescript.hf.space/v1/write`, `/v1/plan`, `/v1/render`, `/v1/check`, `/v1/usage` — with `Authorization: Bearer <key>` |
+| GPT Action / OpenAPI import | `https://mastersubhajit-tracescript.hf.space/v1/openapi.json` |
+
+The Space writes with its own model (Qwen2.5-7B-Instruct), so you do not supply one. Treat the `?key=` URL like a
+password. To run a different model, or your own server, use the sections below.
 
 ### Run a remote server
 
@@ -121,8 +137,8 @@ hashes of the keys. A key works as a bearer token or as `?key=`. Tokens are coun
 characters sent to and received from the model; a person over budget gets HTTP 429 until the 1st of next month (UTC).
 The default budget is 1,000,000 tokens a month and five keys a person.
 
-On the Hugging Face Space, people sign in with Hugging Face and make, see and revoke their own keys under
-**Your API keys**, then use `https://<space>.hf.space/mcp?key=<key>`.
+The hosted [tracescript Space](#hosted-on-the-tracescript-space) does exactly this for you: people sign in with Hugging
+Face and make, see and revoke their own keys under **Your API keys**, with no `keys.json` to manage.
 
 ### ChatGPT
 
