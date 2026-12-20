@@ -3,7 +3,7 @@
     store = KeyStore('keys.json', monthly_tokens=1_000_000)
     key, record = store.create('mei')              # the key is shown once; only its SHA-256 is kept
     account = store.verify(key)                    # {'user': 'mei', 'key_id': ...} or None when unknown or revoked
-    model = metered(store, 'hfapi:Qwen/Qwen2.5-7B-Instruct')   # a model that charges whoever's key is in use
+    model = metered(store, 'hfapi:Qwen/Qwen3-235B-A22B-Instruct-2507')   # a model that charges whoever's key is in use
     store.revoke('mei', record['id'])
 
 `tracescript serve --keys keys.json` and `tracescript mcp --keys keys.json` accept these keys instead of one shared token,

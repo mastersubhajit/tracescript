@@ -97,7 +97,8 @@ monthly token budget, shared by MCP and the JSON API). Then point your client at
 | JSON API | `https://mastersubhajit-tracescript.hf.space/v1/write`, `/v1/plan`, `/v1/render`, `/v1/check`, `/v1/usage` — with `Authorization: Bearer <key>` |
 | GPT Action / OpenAPI import | `https://mastersubhajit-tracescript.hf.space/v1/openapi.json` |
 
-The Space writes with its own model (Qwen2.5-7B-Instruct), so you do not supply one. Treat the `?key=` URL like a
+Scripts written through a key use the Space's own model (Qwen3-235B-A22B-Instruct-2507, through Hugging Face
+Inference Providers), so you do not supply one. Treat the `?key=` URL like a
 password. To run a different model, or your own server, use the sections below.
 
 ### Run a remote server
