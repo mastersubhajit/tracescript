@@ -292,7 +292,7 @@ It runs over stdio by default; `--transport streamable-http --port 8766` serves 
 | Platform | Add tracescript |
 |---|---|
 | Hosted — no install | sign in to the [tracescript Space](https://huggingface.co/spaces/mastersubhajit/tracescript), make a key under **Your API keys**, then use `https://mastersubhajit-tracescript.hf.space/mcp?key=<key>` in any MCP client, or the JSON API at `https://mastersubhajit-tracescript.hf.space/v1/…` (OpenAPI at `/v1/openapi.json`) |
-| Claude Desktop | one-click extension: `python scripts/build_mcpb.py`, then open `dist/tracescript-0.1.0.mcpb` |
+| Claude Desktop | one-click extension: `python scripts/build_mcpb.py`, then open `dist/tracescript-0.1.1.mcpb` |
 | Claude Code | `claude plugin marketplace add mastersubhajit/tracescript` then `claude plugin install tracescript@tracescript` |
 | Gemini CLI | `gemini extensions install https://github.com/mastersubhajit/tracescript` |
 | ChatGPT | custom MCP server at `https://YOUR-HOST/mcp?key=<token>`, or a GPT Action from `/openapi.json` |
