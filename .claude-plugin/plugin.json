@@ -1,7 +1,7 @@
 {
   "name": "tracescript",
   "displayName": "tracescript",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A chronological, non-linear story script writer: plan, write, graph and render comic and manga scripts that keep their timeline.",
   "author": {"name": "mastersubhajit", "url": "https://github.com/mastersubhajit"},
   "homepage": "https://github.com/mastersubhajit/tracescript#readme",

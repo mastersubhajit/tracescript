@@ -42,7 +42,7 @@ EFFECTS = ('speed_lines', 'focus_lines', 'impact_frame', 'screentone_shadow', 's
            'anger_mark', 'sparkle', 'rain', 'snow', 'white_out')
 SFX_STYLES = ('soft', 'sharp', 'impact', 'rumble', 'ambient', 'electronic')
 SHOTS = ('establishing', 'wide', 'medium', 'close', 'extreme_close', 'insert')
-# The words a prompt opens with ("close shot, low angle"): one vocabulary for prompts and for the image model's training captions.
+# The words a prompt opens with ("close shot, low angle"): one vocabulary for every prompt and caption.
 SHOT_WORDS = {shot: f'{shot.replace("_", " ")} shot' for shot in SHOTS}
 CAMERA_WORDS = {camera: camera.replace('_', ' ') for camera in CAMERAS}
 SIZES = {'small': (2, 1.0), 'medium': (3, 1.3), 'large': (6, 2.0)}      # (share of a tier out of 6, tier height weight)
@@ -56,8 +56,7 @@ PACES = {'splash': (1, 1), 'calm': (2, 3), 'steady': (3, 5), 'rush': (5, None), 
 PACE_HELP = ('splash = one big moment fills the page; calm = 2-3 panels, quiet or emotional; steady = 3-5 panels, ordinary scene; '
              'rush = 5 or more quick panels, action or a fast exchange; polyptych = one row split into 2-4 sub-panels of a single '
              'place or moment in which every character drawn speaks')
-# Measured on 46,741 manga pages with MAGIv3: 4.4 panels and 6.9 pieces of lettering a page, 1.5 a panel, 24% of panels silent.
-# The targets sit below those averages, and missing one never fails a script.
+# Lines a panel should carry on average, per pace; many panels are silent. Missing a target never fails a script.
 LINES_PER_PANEL = {'splash': 0.0, 'calm': 0.6, 'steady': 1.2, 'rush': 0.9, 'polyptych': 1.2}
 RECENT_PANELS = 36      # a picture or line must not repeat one from about the last six pages; a long book may echo earlier ones
 # Wording that moves a sentence out of the main story, per kind, in several languages. Matched in this order. `cues` adds more.
