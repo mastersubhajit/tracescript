@@ -3,7 +3,7 @@ and the MCP server all call these, so the three never disagree.
 
     import tracescript
     script = tracescript.write('Mei finds a letter. Ten years earlier, Ren hid it.', 'ollama:gemma3', medium='manga')
-    graph = tracescript.story_graph(script)          # the story-time graph the image pipeline reads
+    graph = tracescript.story_graph(script)          # panels and their time relations, as nodes and edges
     board = tracescript.to_storyboard(script)        # per-panel prompts, cast, lettering and page layout
 
 `plan` and every function after it need no model: they only read a brief or a script.

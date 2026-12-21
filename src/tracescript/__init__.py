@@ -7,7 +7,7 @@ from tracescript.scriptkit import load_scripts, register, save_scripts, verify, 
 from tracescript.scriptwriter import art_prompt, report, shot_phrase, to_screenplay, to_storyboard
 from tracescript.vision import check_page, shot_from_boxes
 
-__version__ = '0.1.0'
+__version__ = '0.1.1'
 __all__ = ['write', 'write_many', 'verify', 'visualize', 'register', 'save_scripts', 'load_scripts', 'report', 'to_screenplay',
            'to_storyboard', 'art_prompt', 'page_svg', 'save_pages', 'plan', 'story_graph', 'render_script', 'check', 'check_page',
            'shot_phrase', 'shot_from_boxes']

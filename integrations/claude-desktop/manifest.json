@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "tracescript",
   "display_name": "tracescript",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A chronological, non-linear story script writer for comics and manga.",
   "long_description": "Plan a story's timeline, write it as a paged comic or manga script, and read it back as a screenplay, a storyboard or a story-time graph. Flashbacks, flash-forwards, parallel scenes, dreams and loops are planned per panel, and every panel is linked to the earlier one it follows. Scripts are written with the model you choose: a local Ollama model, or Gemini, OpenAI or Claude with your own key.",
   "author": {"name": "mastersubhajit", "url": "https://github.com/mastersubhajit"},

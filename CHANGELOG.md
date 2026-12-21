@@ -1,5 +1,9 @@
 # Changelog
-## 0.1.0 (unreleased)
+## 0.1.1
+
+- Clearer comments; no change in behaviour.
+
+## 0.1.0
 
 - `tracescript.recorder`: keep every request, answer and checker verdict as JSON lines (`tracescript write --record calls.jsonl`), and turn accepted answers into chat-format fine-tuning rows with `training_rows()`. Each prompt now names its task (director, outline, talk or page) and carries the checkers' verdict. Answers from services whose terms forbid training other models (Claude, GPT, Gemini) are recorded but never become training rows.
 - Per-person API keys with monthly token budgets: `tracescript keys create|list|revoke|usage|limit` and `--keys keys.json` on `tracescript serve` and `tracescript mcp`. Keys are stored only as SHA-256 hashes; a revoked key stops working at once; a person over budget gets HTTP 429. `GET /v1/usage` shows the budget left. The Hugging Face Space uses the same store, so people can sign in there and make their own keys.
