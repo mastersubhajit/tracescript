@@ -397,7 +397,9 @@ def edit(ask, panels: list[dict], c: dict, valid) -> list[dict]:
             text = re.sub(r'\s*\(drawn:.*', '', text)                       # the listing's own notes, copied along
             if 0 <= k < len(new) and 10 <= len(text.split()) <= PICTURE_WORDS + 15:
                 start = new[k].get('opening', '')
-                new[k]['description'] = text if text.startswith(start) else f'{start} {text}'
+                for part in re.findall(r'[^.]+\.', start):           # the editor may have kept some of the opening
+                    text = text[len(part.strip()):].lstrip() if text.casefold().startswith(part.strip().casefold()) else text
+                new[k]['description'] = f'{start} {text}'.strip()
         gone = {int(n) for n in reply.get('cut') or []}
         for row in reply.get('lines') or []:
             n = int(row.get('line', 0)) - 1

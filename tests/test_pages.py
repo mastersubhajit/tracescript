@@ -135,3 +135,11 @@ def test_the_earlier_order_and_a_page_without_an_editor_can_be_asked_for():
     assert 'edit' not in seen
     with pytest.raises(ValueError, match='flow must be'):
         sw.write_script(BRIEF, model(), medium='comic', pages=1, flow='sideways')
+
+
+def test_an_edited_picture_keeps_its_opening_once():
+    def spoil(p, r):
+        if p['task'] == 'edit':
+            r.update(cut=[], pictures=[{'panel': 1, 'description': 'The mill, evening. The miller shakes his son awake while the lantern swings above the straw.'}])
+    first = write(spoil=spoil)['pages'][0]['panels'][0]['description']
+    assert first == 'Medium shot. The mill, evening. The miller shakes his son awake while the lantern swings above the straw.'
