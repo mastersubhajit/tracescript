@@ -443,6 +443,12 @@ def check_talk(reply: dict, anchors: list[dict], wanted: list[str], medium: Medi
     for x in lines:
         words = tuple(_tokens(x.get('text', '')))
         if x.get('speaker') not in (*characters, 'narrator'): errors.append(f'unknown speaker {x.get("speaker")!r}')
+        # Staging cannot change a written line, so a label the page check would refuse has to be refused here.
+        if x.get('kind') not in KINDS: errors.append(f'{x.get("text")!r}: unknown kind {x.get("kind")!r}')
+        if x.get('source') not in SOURCE_TYPES: errors.append(f'{x.get("text")!r}: source must be one of {SOURCE_TYPES}')
+        elif x['source'] == 'invented' and x.get('anchor'): errors.append(f'{x.get("text")!r}: an invented line cannot cite an anchor')
+        elif x['source'] != 'invented' and x.get('anchor') not in {a['id'] for a in anchors}:
+            errors.append(f'{x.get("text")!r}: {x["source"]} needs a known anchor')
         if x.get('source') != 'verbatim' and len(str(x.get('text', '')).split()) > medium.max_words_per_line:
             errors.append(f'{x.get("text")!r} is over {medium.max_words_per_line} words: split it into two lines')
         if x.get('source') != 'verbatim' and any(_copies(x.get('text', ''), q) for q in quotes):
@@ -609,8 +615,9 @@ def check_page(page: dict, wanted: list[str], anchors: list[dict], medium: Mediu
             else: cited.add(i)
         lines = panel['dialogue']
         inside = len(panel['characters']) if panel.get('polyptych') else 0
-        if len(lines) > max(medium.max_lines_per_panel, inside + 1):
-            errors.append(f'panel {n}: {len(lines)} lines, limit {medium.max_lines_per_panel}')
+        own = sum(not x.get('added') for x in lines)     # a time caption that code added is not the writer's excess
+        if own > max(medium.max_lines_per_panel, inside + 1):
+            errors.append(f'panel {n}: {own} lines, limit {medium.max_lines_per_panel}')
         if panel.get('polyptych'):
             speaking = {x.get('speaker') for x in lines if x.get('kind') in VOICED}
             errors += [f'panel {n}: in a polyptych every character drawn speaks; {c.get("id")!r} has no speech or thought'
@@ -850,6 +857,21 @@ def apply_direction(anchors: list[dict], direction: dict, structure: str = 'auto
             a['time'] = next((r['time'] for r in anchors if r['kind'] == 'requirement' and r['start'] <= a['start'] and a['end'] <= r['end']), a['time'])
 
 
+def relate(written: list[dict], anchors: list[dict], structure: str) -> None:
+    """Write story time, relation, source panel and evidence on every panel. All four follow from the panels' "when"."""
+    by_id = {a['id']: a for a in anchors}
+    flat = [(n, i, panel) for n, page in enumerate(written) for i, panel in enumerate(page['panels'])]
+    for (n, i, panel), (relation, source) in zip(flat, link_times([panel['when'] for _, _, panel in flat])):
+        panel['time'] = panel['when'] if panel['when'] != SAME_MOMENT else flat[source][2]['time'] if source is not None else 'now'
+        if _kind(panel['time']) == 'loop':
+            panel['recurrence'] = panel['time']
+        cue = next((by_id[a]['text'] for a in written[n]['anchors'] if by_id[a]['time'] == panel['time']), None)
+        jump = relation in ('FLASHBACK', 'FLASHFORWARD', 'CONCURRENT')
+        panel['relation'] = relation
+        panel['source'] = None if source is None else f'page_{flat[source][0]}_p{flat[source][1]}'
+        panel['evidence'] = None if relation is None else cue if jump and cue else f'written this way (structure {structure})'
+
+
 def write_script(brief: str, generator, *, medium: str, pages: int | None = None, characters: list[str] | None = None, structure: str = 'auto',
                  direction: dict | None = None,
                  attempts: int = 5, splash_pages: tuple = (), examples: tuple = (), cues: dict | None = None,
@@ -972,7 +994,7 @@ def write_script(brief: str, generator, *, medium: str, pages: int | None = None
                 spoken = _ask(generator, _system(style),
                           f'CHARACTERS: {listing(cast) if cast else characters}\n'
                           f'THE STORY BEFORE THIS PAGE: {listing(events(done)[-6:]) if done else "nothing: it starts here"}\n'
-                          f'WHAT HAPPENS ON THIS PAGE: {listing([by_id[i]["text"] for i in wanted]) if wanted else story[f"page {n}"]}\n'
+                          f'WHAT HAPPENS ON THIS PAGE, each passage with its id: {listing([{k: by_id[i][k] for k in ("id", "text")} for i in wanted]) if wanted else story[f"page {n}"]}\n'
                           f'NOT YET, it comes on a later page, so nobody may say, ask or hint at it: {listing(events(after)[:4])}\n'
                           f'ALREADY SAID: {listing(earlier)}\n'
                           + (f'Include each of these lines exactly, once, as "verbatim": {listing(quotes)}\n' if quotes else '')
@@ -981,6 +1003,8 @@ def write_script(brief: str, generator, *, medium: str, pages: int | None = None
                           'question; one character may answer with only "...", "?" or "!"; a private thought shows what is not said '
                           'aloud; split long speech into two lines; never say again what was already said; never read the events '
                           'aloud as narration.\n'
+                          f'kind: {[k for k in KINDS if k not in ("sfx", "caption")]}; source: {list(SOURCE_TYPES)}; anchor is null for '
+                          'invented lines, and for the others the id of the passage they come from.\n'
                           'JSON: {"lines": [{"speaker": id, "text": str, "kind": str, "source": str, "anchor": id or null}]}',
                           talk_schema(floor, ceiling, list(wanted), list(characters)),
                           lambda r, wanted=wanted, floor=floor, ahead=ahead: check_talk(r, anchors, wanted, style, floor, characters, ahead,
@@ -1049,16 +1073,7 @@ def write_script(brief: str, generator, *, medium: str, pages: int | None = None
         if on_page:
             on_page({'beats': beats, 'talks': talks, 'paces': chosen, 'pages': written, 'direction': direction})
 
-    flat = [(n, i, panel) for n, page in enumerate(written) for i, panel in enumerate(page['panels'])]
-    for (n, i, panel), (relation, source) in zip(flat, link_times([panel['when'] for _, _, panel in flat])):
-        panel['time'] = panel['when'] if panel['when'] != SAME_MOMENT else flat[source][2]['time'] if source is not None else 'now'
-        if _kind(panel['time']) == 'loop':
-            panel['recurrence'] = panel['time']
-        cue = next((by_id[a]['text'] for a in written[n]['anchors'] if by_id[a]['time'] == panel['time']), None)
-        jump = relation in ('FLASHBACK', 'FLASHFORWARD', 'CONCURRENT')
-        panel['relation'] = relation
-        panel['source'] = None if source is None else f'page_{flat[source][0]}_p{flat[source][1]}'
-        panel['evidence'] = None if relation is None else cue if jump and cue else f'written this way (structure {structure})'
+    relate(written, anchors, structure)
     return {'medium': medium, 'structure': structure, 'brief': brief, 'anchors': anchors, 'characters': list(characters), 'pages': written,
             **({'direction': direction} if direction else {})}
 
