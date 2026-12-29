@@ -121,9 +121,14 @@ def verify(script: dict, cues: dict | None = None) -> list[str]:
             problems.append(f'page {n}: a label, line or copy of a quote differs from what the rules give')
         written += page['panels']
         before = next((p['when'] for p in reversed(page['panels']) if p['when'] != scriptwriter.SAME_MOMENT), before)
-    links = scriptwriter.link_times([p['when'] for p in written])
-    if [p.get('relation') for p in written] != [relation for relation, _ in links]:
-        problems.append('the time relations do not follow from the panel times')
+    again = copy.deepcopy(script['pages'])
+    scriptwriter.relate(again, anchors, script['structure'])
+    record = lambda pages: [[p.get(k) for k in ('time', 'relation', 'source', 'evidence')] for page in pages for p in page['panels']]
+    if record(again) != record(script['pages']):
+        problems.append('the time relations, their source panels or their evidence do not follow from the panel times')
+    plan = scriptwriter.assign_anchors(anchors, len(script['pages'])) if script['pages'] else []
+    if plan and [p['anchors'] for p in script['pages']] != plan or [p['times'] for p in script['pages']] != scriptwriter.plan_times(anchors, plan, script['structure']):
+        problems.append('the pages do not follow the plan made from the brief')
     assigned = sorted(i for page in script['pages'] for i in page['anchors'])
     if assigned != sorted(a['id'] for a in anchors):
         problems.append('an anchor is on no page or on two')

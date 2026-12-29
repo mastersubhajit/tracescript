@@ -23,6 +23,7 @@ import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 
+FLOW = 'pictures_first'      # how a page is written unless write_script is told otherwise
 SOURCE_TYPES = ('verbatim', 'adapted', 'invented')
 # The script's kind of line -> (the renderer's kind, balloon shape). Code chooses the balloon, so the convention always holds.
 LETTERING = {'speech': ('speech', 'oval'), 'shout': ('speech', 'burst'), 'whisper': ('speech', 'whisper'),
@@ -75,6 +76,9 @@ _TIME_CUES = {
     'meanwhile': (r'\b(?:meanwhile|elsewhere|at the same time|simultaneously|across town)\b',
                   r'一方|その頃|同じ頃|与此同时|同时|另一边|한편|그 시각|mientras tanto|pendant ce temps|unterdessen|währenddessen|enquanto isso|इसी बीच|এদিকে|ইতিমধ্যে'),
 }
+
+
+_OPENING = re.compile(r'\s*(?:once upon a time,?\s*)?(?:once\b[^,.]*?\bago\b|(?:a )?(?:very )?long,?(?: long)?(?: time)? ago\b|(?:many|hundreds of|a hundred|a thousand|some) (?:\w+ )?years ago\b)', re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -161,6 +165,9 @@ def extract_anchors(brief: str, cues: dict | None = None) -> list[dict]:
         if a['kind'] != 'requirement':
             continue
         told = _QUOTE.sub(' ', a['text'])
+        opening = _OPENING.match(told) if a['start'] == next(s['start'] for s in anchors if s['kind'] == 'requirement') else None
+        if opening:                                         # "Long ago there lived" places the story itself, not a memory in it
+            told = told[opening.end():]
         kind = next((k for k, found in _TIME_CUES.items()
                      if any(re.search(cue, told, re.IGNORECASE) for cue in (*found, *(cues or {}).get(k, ())))), 'now')
         if kind == 'loop':                                  # the story goes on inside the new run
@@ -318,7 +325,11 @@ def parse_reply(reply) -> dict:
         reply = reply.strip()
         if reply.startswith('```'):
             reply = reply.split('\n', 1)[1].rsplit('```', 1)[0]
-        reply = json.loads(reply)
+        try:
+            reply = json.loads(reply)
+        except ValueError:                          # words around the object are ignored
+            if '{' not in reply: raise
+            reply = json.loads(reply[reply.index('{'):reply.rindex('}') + 1])
     if not isinstance(reply, dict):
         raise ValueError('reply must be a JSON object')
     return reply
@@ -443,6 +454,12 @@ def check_talk(reply: dict, anchors: list[dict], wanted: list[str], medium: Medi
     for x in lines:
         words = tuple(_tokens(x.get('text', '')))
         if x.get('speaker') not in (*characters, 'narrator'): errors.append(f'unknown speaker {x.get("speaker")!r}')
+        # Staging cannot change a written line, so a label the page check would refuse has to be refused here.
+        if x.get('kind') not in KINDS: errors.append(f'{x.get("text")!r}: unknown kind {x.get("kind")!r}')
+        if x.get('source') not in SOURCE_TYPES: errors.append(f'{x.get("text")!r}: source must be one of {SOURCE_TYPES}')
+        elif x['source'] == 'invented' and x.get('anchor'): errors.append(f'{x.get("text")!r}: an invented line cannot cite an anchor')
+        elif x['source'] != 'invented' and x.get('anchor') not in {a['id'] for a in anchors}:
+            errors.append(f'{x.get("text")!r}: {x["source"]} needs a known anchor')
         if x.get('source') != 'verbatim' and len(str(x.get('text', '')).split()) > medium.max_words_per_line:
             errors.append(f'{x.get("text")!r} is over {medium.max_words_per_line} words: split it into two lines')
         if x.get('source') != 'verbatim' and any(_copies(x.get('text', ''), q) for q in quotes):
@@ -609,8 +626,9 @@ def check_page(page: dict, wanted: list[str], anchors: list[dict], medium: Mediu
             else: cited.add(i)
         lines = panel['dialogue']
         inside = len(panel['characters']) if panel.get('polyptych') else 0
-        if len(lines) > max(medium.max_lines_per_panel, inside + 1):
-            errors.append(f'panel {n}: {len(lines)} lines, limit {medium.max_lines_per_panel}')
+        own = sum(not x.get('added') for x in lines)     # a time caption that code added is not the writer's excess
+        if own > max(medium.max_lines_per_panel, inside + 1):
+            errors.append(f'panel {n}: {own} lines, limit {medium.max_lines_per_panel}')
         if panel.get('polyptych'):
             speaking = {x.get('speaker') for x in lines if x.get('kind') in VOICED}
             errors += [f'panel {n}: in a polyptych every character drawn speaks; {c.get("id")!r} has no speech or thought'
@@ -739,7 +757,7 @@ def _with_lines(schema: dict, staged: bool) -> dict:
 
 
 def _ask(generator, system: str, user: str, schema: dict, check, attempts: int, soft=None, polish: int = 2, task: str = '') -> dict:
-    """Ask until `check` passes. Each prompt carries `task` (director, outline, talk or page) and an empty `verdict` dict that is
+    """Ask until `check` passes. Each prompt carries `task` (director, outline, stage, letter, edit, or talk and page) and an empty `verdict` dict that is
     filled in once the answer is judged ({"accepted": bool, "problems": [...]}), so a wrapper such as recorder.Recorder can
     keep answers together with what the checkers said about them."""
     problems, rejected, best = [], '', None
@@ -795,28 +813,39 @@ def _names(found) -> list[str]:
     return [x for x in dict.fromkeys(out) if x and x not in ('narrator', 'sfx', 'caption', 'none')]
 
 
-def direct(brief: str, generator, *, characters: list[str] = (), cues: dict | None = None, attempts: int = 3, chunk: int = 24) -> dict:
+def direct(brief: str, generator, *, characters: list[str] = (), cues: dict | None = None, attempts: int = 3, chunk: int = 24,
+           quotes: bool = False) -> dict:
     """Read the whole brief before any page is planned. Returns {'characters': [names], 'looks': {name: text},
     'sentences': {anchor id: {'text', 'time', 'view'}}}. There is no limit on characters or on the length of the brief:
-    a long one is read `chunk` sentences at a time, each call knowing the cast found so far."""
+    a long one is read `chunk` sentences at a time, each call knowing the cast found so far. With `quotes` it also returns
+    'quotes': {anchor id: name}, who says each quoted line."""
     sentences = [a for a in extract_anchors(brief, cues) if a['kind'] == 'requirement']
-    cast, looks, told = _names(characters), {}, {}
+    cast, looks, told, voices = _names(characters), {}, {}, {}
     string = {'type': 'string'}
     for start in range(0, len(sentences), chunk):
         part = sentences[start:start + chunk]
         schema = _object(characters={'type': 'array', 'items': _object(name=string, look=string)},
                          sentences={'type': 'array', 'minItems': len(part), 'items': _object(
                              id=_choice([a['id'] for a in part]), time=_choice(DIRECTED_TIMES), viewpoint=string)})
+        spoken = [a for a in extract_anchors(brief, cues) if a['kind'] == 'quote' and any(p['start'] <= a['start'] and a['end'] <= p['end'] for p in part)]
+        ask_quotes = (f'QUOTED LINES: {json.dumps([{"id": a["id"], "text": a["text"]} for a in spoken], ensure_ascii=False)}\n'
+                      'quotes: for every quoted line the name, from characters, of the one who says it.\n') if spoken and quotes else ''
+        if ask_quotes:
+            schema['properties']['quotes'] = {'type': 'array', 'items': _object(id=_choice([a['id'] for a in spoken]), speaker=string)}
+            schema['required'].append('quotes')
         reply = _ask(generator, 'You direct a comic or manga before it is drawn. Answer with JSON only.',
                      f'Read this brief as its director.\nSENTENCES: {json.dumps([{"id": a["id"], "text": a["text"]} for a in part], ensure_ascii=False)}\n'
+                     + ask_quotes +
                      f'CHARACTERS ALREADY KNOWN: {json.dumps(cast, ensure_ascii=False)}\n'
                      'characters: everyone who appears or speaks here, by the name the brief uses, or a short role such as "old man" '
-                     'when unnamed, each with one line on how they look. Do not list places or things.\n'
+                     'when unnamed, each with one line on how they look: never make up a personal name, and call two people who share a role by what tells them apart, such as "father" and "innkeeper". '
+                     'Do not list places or things.\n'
                      'sentences: for every id give time (now = the main story; past = a flashback; past_2 = a different, later '
                      'flashback; meanwhile = happening at the same moment somewhere else; future = a flash-forward; dream = imagined; '
                      'loop = the same stretch of time starting over) and viewpoint (the character through whose eyes it is told, or '
-                     '"none"). Use a time other than now only when the story really leaves the present.\n'
-                     'JSON: {"characters": [{"name": str, "look": str}], "sentences": [{"id": str, "time": str, "viewpoint": str}]}',
+                     '"none"). A story told in the past tense is still "now": use another time only when the story really leaves its own present.\n'
+                     'JSON: {"characters": [{"name": str, "look": str}], "sentences": [{"id": str, "time": str, "viewpoint": str}]'
+                     + (', "quotes": [{"id": str, "speaker": str}]}' if ask_quotes else '}'),
                      schema, lambda r: [] if isinstance(r.get('sentences'), list) and isinstance(r.get('characters'), list)
                      else ['give both "characters" and "sentences"'], attempts, task='director')
         for c in reply['characters']:
@@ -824,13 +853,16 @@ def direct(brief: str, generator, *, characters: list[str] = (), cues: dict | No
                 name = _names([c.get('name')])[0]
                 cast = list(dict.fromkeys([*cast, name]))
                 looks.setdefault(name, _plain(c.get('look')))
+        for row in reply.get('quotes') or []:
+            if isinstance(row, dict) and row.get('id') in {a['id'] for a in spoken} and (_names([row.get('speaker')]) or [None])[0] in cast:
+                voices[row['id']] = _names([row['speaker']])[0]
         texts = {a['id']: a['text'] for a in part}
         for row in reply['sentences']:
             if isinstance(row, dict) and row.get('id') in texts:
                 view = (_names([row.get('viewpoint')]) or [None])[0]
                 told[row['id']] = {'text': texts[row['id']], 'view': view if view in cast else None,
                                    'time': row.get('time') if row.get('time') in DIRECTED_TIMES else 'now'}
-    return {'characters': cast, 'looks': looks, 'sentences': told}
+    return {'characters': cast, 'looks': looks, 'sentences': told, **({'quotes': voices} if voices else {})}
 
 
 def apply_direction(anchors: list[dict], direction: dict, structure: str = 'auto') -> None:
@@ -848,25 +880,45 @@ def apply_direction(anchors: list[dict], direction: dict, structure: str = 'auto
     for a in anchors:
         if a['kind'] == 'quote':
             a['time'] = next((r['time'] for r in anchors if r['kind'] == 'requirement' and r['start'] <= a['start'] and a['end'] <= r['end']), a['time'])
+            if a['id'] in (direction.get('quotes') or {}):
+                a['said_by'] = direction['quotes'][a['id']]
+
+
+def relate(written: list[dict], anchors: list[dict], structure: str) -> None:
+    """Write story time, relation, source panel and evidence on every panel. All four follow from the panels' "when"."""
+    by_id = {a['id']: a for a in anchors}
+    flat = [(n, i, panel) for n, page in enumerate(written) for i, panel in enumerate(page['panels'])]
+    for (n, i, panel), (relation, source) in zip(flat, link_times([panel['when'] for _, _, panel in flat])):
+        panel['time'] = panel['when'] if panel['when'] != SAME_MOMENT else flat[source][2]['time'] if source is not None else 'now'
+        if _kind(panel['time']) == 'loop':
+            panel['recurrence'] = panel['time']
+        cue = next((by_id[a]['text'] for a in written[n]['anchors'] if by_id[a]['time'] == panel['time']), None)
+        jump = relation in ('FLASHBACK', 'FLASHFORWARD', 'CONCURRENT')
+        panel['relation'] = relation
+        panel['source'] = None if source is None else f'page_{flat[source][0]}_p{flat[source][1]}'
+        panel['evidence'] = None if relation is None else cue if jump and cue else f'written this way (structure {structure})'
 
 
 def write_script(brief: str, generator, *, medium: str, pages: int | None = None, characters: list[str] | None = None, structure: str = 'auto',
                  direction: dict | None = None,
                  attempts: int = 5, splash_pages: tuple = (), examples: tuple = (), cues: dict | None = None,
-                 max_brief_chars: int = 6000, descriptions: dict | None = None, paces: dict | None = None, outline_chunk: int = 8, resume: dict | None = None,
+                 max_brief_chars: int = 6000, flow: str | None = None, editor: bool = True, descriptions: dict | None = None, paces: dict | None = None, outline_chunk: int = 8, resume: dict | None = None,
                  on_page=None, polish: int = 2, dialogue_first: bool = True) -> dict:
     """Outline the story in chunks, then write and verify one page at a time; only a failing page is rewritten.
 
     Each page's pacing (how many panels, or a polyptych) is chosen in the outline; `paces` {page: pace} overrides it. For long
     books no request grows with the number of pages: the outline is made `outline_chunk` pages at a time, and a page is told
-    only the nearby beats and the last lines. `on_page(state)` is called after every page and `resume=state` continues."""
+    only the nearby beats and the last lines. `flow` 'pictures_first' stages a page as pictures, letters it with them in view and has an editor
+    read it (see `pages`); 'words_first' writes the conversation first and draws around it. `on_page(state)` is called after every page and `resume=state` continues."""
     if not brief.strip(): raise ValueError('nonempty brief required')
+    flow = flow or FLOW
+    if flow not in ('pictures_first', 'words_first'): raise ValueError('flow must be pictures_first or words_first')
     if pages is not None and pages < 1: raise ValueError('at least one page required')
     style = MEDIA[medium]
     direction = direction or (resume or {}).get('direction')
     if direction is None and not characters:                # nobody named a cast: the director reads the story first
         try:
-            direction = direct(brief, generator, cues=cues, attempts=attempts)
+            direction = direct(brief, generator, cues=cues, attempts=attempts, quotes=flow == 'pictures_first')
         except ValueError:
             direction = {'characters': [], 'looks': {}, 'sentences': {}}
     if not characters:
@@ -918,6 +970,8 @@ def write_script(brief: str, generator, *, medium: str, pages: int | None = None
         if chosen[n - 1] == 'calm' and len(talks[n - 1] if n <= len(talks) else []) >= 3:
             chosen[n - 1] = 'steady'                        # a page with that much to say needs the panels for it
         chosen[n - 1] = paces.get(n, chosen[n - 1])
+        if chosen[n - 1] == 'splash' and n not in paces and flow == 'pictures_first':
+            chosen[n - 1] = 'steady'                            # one picture cannot tell what a page was given; a splash is the user's call
         if chosen[n - 1] == 'splash' and len(times[n - 1]) > 1:
             chosen[n - 1] = 'calm'                              # a splash shows one moment
     written, before = list(state['pages']), 'now'
@@ -957,6 +1011,26 @@ def write_script(brief: str, generator, *, medium: str, pages: int | None = None
             notes.append('Set "polyptych": true on 2 to 4 consecutive panels and false on the others; in each of those give every '
                          'character drawn their own speech or thought line.')
         views = list(dict.fromkeys(by_id[i]['view'] for i in wanted if by_id[i].get('view')))
+        if flow == 'pictures_first' and not splash:
+            from .pages import write_page
+            fixed = pace if n in paces else None            # a pace the user set is a rule; the outline's own is only a plan
+            bounds = panel_bounds(style, pace, len(order)) if fixed else (max(style.min_panels, len(order)), max(style.max_panels_per_page, len(order)))
+            before_page = [x for p in written for x in p['panels']]
+            events = lambda ids: [by_id[i]['text'] for i in ids if by_id[i]['kind'] == 'requirement']
+            valid = lambda ps: check_page({'panels': ps}, wanted, anchors, style, characters, order, before, shown + before_page, False, fixed)
+            panels = write_page(generator, _system(style), {
+                'medium': style, 'anchors': anchors, 'wanted': wanted, 'order': order, 'bounds': bounds, 'characters': list(characters), 'cast': cast,
+                'earlier': before_page, 'done': events([i for ids in plan[:n - 1] for i in ids])[-12:], 'after': events([i for ids in plan[n:] for i in ids])[:4],
+                'beat': story[f'page {n}'], 'views': views, 'n': n, 'pages': pages, 'attempts': max(2, attempts - 1), 'editor': editor, 'valid': valid})
+            page = {'panels': panels}
+            errors = check_page(page, wanted, anchors, style, characters, order, before, shown + before_page, False, fixed)
+            if errors: raise ValueError('script model failed validation: ' + '; '.join(errors))
+            written.append({'beat': beats[n - 1], 'views': views, 'anchors': wanted, 'times': order, 'splash': False, 'pace': fixed, 'removed': page['removed'],
+                            'gaps': [], 'panels': panels})
+            before = next((x['when'] for x in reversed(panels) if x['when'] != SAME_MOMENT), before)
+            if on_page:
+                on_page({'beats': beats, 'talks': talks, 'paces': chosen, 'pages': written, 'direction': direction})
+            continue
         if views:
             notes.append(f'POINT OF VIEW: this page is told through {" then ".join(views)}. Frame panels from their side and let '
                          'only the one whose view it is have thought balloons.')
@@ -972,7 +1046,7 @@ def write_script(brief: str, generator, *, medium: str, pages: int | None = None
                 spoken = _ask(generator, _system(style),
                           f'CHARACTERS: {listing(cast) if cast else characters}\n'
                           f'THE STORY BEFORE THIS PAGE: {listing(events(done)[-6:]) if done else "nothing: it starts here"}\n'
-                          f'WHAT HAPPENS ON THIS PAGE: {listing([by_id[i]["text"] for i in wanted]) if wanted else story[f"page {n}"]}\n'
+                          f'WHAT HAPPENS ON THIS PAGE, each passage with its id: {listing([{k: by_id[i][k] for k in ("id", "text")} for i in wanted]) if wanted else story[f"page {n}"]}\n'
                           f'NOT YET, it comes on a later page, so nobody may say, ask or hint at it: {listing(events(after)[:4])}\n'
                           f'ALREADY SAID: {listing(earlier)}\n'
                           + (f'Include each of these lines exactly, once, as "verbatim": {listing(quotes)}\n' if quotes else '')
@@ -981,6 +1055,8 @@ def write_script(brief: str, generator, *, medium: str, pages: int | None = None
                           'question; one character may answer with only "...", "?" or "!"; a private thought shows what is not said '
                           'aloud; split long speech into two lines; never say again what was already said; never read the events '
                           'aloud as narration.\n'
+                          f'kind: {[k for k in KINDS if k not in ("sfx", "caption")]}; source: {list(SOURCE_TYPES)}; anchor is null for '
+                          'invented lines, and for the others the id of the passage they come from.\n'
                           'JSON: {"lines": [{"speaker": id, "text": str, "kind": str, "source": str, "anchor": id or null}]}',
                           talk_schema(floor, ceiling, list(wanted), list(characters)),
                           lambda r, wanted=wanted, floor=floor, ahead=ahead: check_talk(r, anchors, wanted, style, floor, characters, ahead,
@@ -1049,16 +1125,7 @@ def write_script(brief: str, generator, *, medium: str, pages: int | None = None
         if on_page:
             on_page({'beats': beats, 'talks': talks, 'paces': chosen, 'pages': written, 'direction': direction})
 
-    flat = [(n, i, panel) for n, page in enumerate(written) for i, panel in enumerate(page['panels'])]
-    for (n, i, panel), (relation, source) in zip(flat, link_times([panel['when'] for _, _, panel in flat])):
-        panel['time'] = panel['when'] if panel['when'] != SAME_MOMENT else flat[source][2]['time'] if source is not None else 'now'
-        if _kind(panel['time']) == 'loop':
-            panel['recurrence'] = panel['time']
-        cue = next((by_id[a]['text'] for a in written[n]['anchors'] if by_id[a]['time'] == panel['time']), None)
-        jump = relation in ('FLASHBACK', 'FLASHFORWARD', 'CONCURRENT')
-        panel['relation'] = relation
-        panel['source'] = None if source is None else f'page_{flat[source][0]}_p{flat[source][1]}'
-        panel['evidence'] = None if relation is None else cue if jump and cue else f'written this way (structure {structure})'
+    relate(written, anchors, structure)
     return {'medium': medium, 'structure': structure, 'brief': brief, 'anchors': anchors, 'characters': list(characters), 'pages': written,
             **({'direction': direction} if direction else {})}
 
@@ -1117,7 +1184,10 @@ def art_prompt(panel: dict) -> str:
     """One line describing the picture, for an artist or an image model. Lettering is left out: it is added afterwards."""
     say = lambda value: str(value or '').replace('_', ' ')
     acting = ', '.join(f'{c["id"]} {c["emotion"]}' for c in panel['characters'] if str(c.get('emotion') or '').strip())
-    parts = (shot_phrase(panel['shot'], panel.get('camera') or 'eye_level') or f'{say(panel["shot"])} shot', panel['description'].rstrip('.'), acting,
+    framing = shot_phrase(panel['shot'], panel.get('camera') or 'eye_level') or f'{say(panel["shot"])} shot'
+    if panel['description'].casefold().startswith(framing.split(',')[0]):
+        framing = ''                                            # the description already opens with it
+    parts = (framing, panel['description'].rstrip('.'), acting,
              panel.get('location'), say(panel.get('time_of_day')).replace('unspecified', ''), panel.get('lighting'), panel.get('mood'),
              ', '.join(say(x) for x in panel.get('effects', [])))
     return '. '.join(str(p) for p in parts if p) + '.'
