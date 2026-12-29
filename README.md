@@ -207,7 +207,9 @@ CAPTION: Three days passed.
 | `paces={5: "polyptych"}` | `splash`, `calm`, `steady`, `rush` or `polyptych` for a page |
 | `structure="flashback"` | also `cold_open`, `crosscut`, `dream`, `time_loop`, `linear` |
 | `drafts=3` | keep the draft that code had to correct least |
-| `polish=2` | extra tries for a page that reads thinner than a published one |
+| `polish=2` | with `words_first`: extra tries for a page that reads thinner than a published one |
+| `editor=False` | skip the editor's reading of each page (fewer calls) |
+| `flow="words_first"` | write the conversation before the panels, as versions up to 0.1.1 did |
 | `on_page=`, `resume=` | save and continue a long book |
 
 Balloon kinds: speech, shout, whisper, weak, electronic, off-panel, thought, caption, on-screen text, and drawn sound effects.
@@ -218,7 +220,7 @@ Balloon kinds: speech, shout, whisper, weak, electronic, off-panel, thought, cap
 
 1. **Cast and timeline.** Code cuts your text into anchors and reads its time words. A director step finds the cast and marks each sentence now, past, meanwhile, dream or loop, and whose eyes it is seen through. Your own words about time, and your edits, win.
 2. **Page plan.** Code gives each page its anchors in story order; the model plans a beat and a pace.
-3. **Dialogue and staging.** The model writes one page: the conversation, then the panels.
+3. **Pictures, then words.** For each page the model first stages the panels, one instant each, then writes the lettering with those pictures in view, and finally reads the page once as an editor. `flow="words_first"` writes the conversation before the panels, as versions up to 0.1.1 did.
 4. **Checks.** Code checks the page, repairs what it safely can (and counts each repair), or asks again. Then it derives the time relations and lays out the page.
 
 ## Python API
@@ -292,7 +294,7 @@ It runs over stdio by default; `--transport streamable-http --port 8766` serves 
 | Platform | Add tracescript |
 |---|---|
 | Hosted — no install | sign in to the [tracescript Space](https://huggingface.co/spaces/mastersubhajit/tracescript), make a key under **Your API keys**, then use `https://mastersubhajit-tracescript.hf.space/mcp?key=<key>` in any MCP client, or the JSON API at `https://mastersubhajit-tracescript.hf.space/v1/…` (OpenAPI at `/v1/openapi.json`) |
-| Claude Desktop | one-click extension: `python scripts/build_mcpb.py`, then open `dist/tracescript-0.1.1.mcpb` |
+| Claude Desktop | one-click extension: `python scripts/build_mcpb.py`, then open `dist/tracescript-0.1.2.mcpb` |
 | Claude Code | `claude plugin marketplace add mastersubhajit/tracescript` then `claude plugin install tracescript@tracescript` |
 | Gemini CLI | `gemini extensions install https://github.com/mastersubhajit/tracescript` |
 | ChatGPT | custom MCP server at `https://YOUR-HOST/mcp?key=<token>`, or a GPT Action from `/openapi.json` |
@@ -306,8 +308,17 @@ The hosted Space in the first row already serves this over HTTPS with per‑user
 
 ## Benchmark
 
-_Not finished yet: no results are claimed._
+The same model alone and with tracescript 0.1.2, on the openings of 42 published folk and fairy tales that were not used to tune it. Two writers, one script each per tale. Preferences are blinded verdicts by another language model, asked in both orders; no person rated the scripts.
 
+| | Model alone | With tracescript |
+|---|---|---|
+| Quoted passages kept word for word | 53% | 100% |
+| Sentences of the story told in the lettering | 64% | 89% |
+| Pieces of lettering per page | 5.3 | 7.6 |
+| Preferred overall (53 draws) | 5 | 26 |
+| Easier to draw from (36 draws) | 29 | 19 |
+
+The writers were Qwen 3.8 27B and GPT-OSS 120B. Most of the overall preference came from GPT-OSS; with Qwen most pairs were draws, and its scripts were easier to draw from without tracescript. Part of the preference comes from the framing, place and time that now open the picture descriptions: with those removed it was 19 to 9 and no longer significant. A script took 10 to 12 model calls instead of one, and about 26,000 to 33,000 tokens instead of 1,500 to 2,000.
 
 `scripts/benchmark_scripts.py` compares one direct prompt, page by page without checks, and tracescript on the same model. Several measures are things tracescript checks by construction, so they show the checks work, not that its writing is better.
 

@@ -1,4 +1,15 @@
 # Changelog
+## 0.1.2
+
+- Pages are now written pictures first: the model stages a page as panels of one instant each, writes the lettering with those pictures in view, then reads the page once as an editor (`tracescript.pages`). On 84 test runs with two hosted models every run gave a script. `flow="words_first"` keeps the earlier order and `editor=False` skips the last reading.
+- Code settles more instead of asking again: it fits panels to the planned story times, matches names to the cast, splits long lines, joins a quote that was cut into pieces, and adds a quoted line or a passage that is still missing at the end.
+- The director names who says each quoted line, and code keeps to it.
+- Picture descriptions open with the framing, and with the place and time of day where they change.
+- "Long ago" at the start of a story no longer makes it a flashback. A story told in the past tense stays in the present of the story.
+- The outline's pace is a plan and no longer a reason to reject a page. A pace or splash page that you set is still a rule.
+- `words_first` fixes: the dialogue step is shown the ids it has to cite, and refuses unusable labels early.
+- `verify` also checks the source panel and the evidence of every time relation, and that pages follow the plan made from the brief. Scripts saved by an earlier version may be reported because of this.
+- Replies with words around the JSON are accepted.
 ## 0.1.1
 
 - Clearer comments; no change in behaviour.

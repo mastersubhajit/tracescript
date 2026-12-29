@@ -78,7 +78,7 @@ def load(path) -> list[dict]:
     return [json.loads(line) for line in Path(path).read_text(encoding='utf-8').splitlines() if line.strip()]
 
 
-def training_rows(path, *, tasks=('director', 'outline', 'talk', 'page'), allow_gaps: bool = False,
+def training_rows(path, *, tasks=('director', 'outline', 'stage', 'letter', 'edit', 'speaker', 'talk', 'page'), allow_gaps: bool = False,
                   first_try_only: bool = False) -> list[dict]:
     """Chat-format rows ({"task", "messages": [system, user, assistant]}) from accepted records of trainable sources.
     Pages that passed the rules but fell short on craft (`gaps`) are left out unless `allow_gaps`; `first_try_only` also drops
