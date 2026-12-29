@@ -114,3 +114,24 @@ def test_unreadable_replies_count_as_tries_and_a_short_piece_of_a_quote_is_not_c
     lines = [x for p in script['pages'][0]['panels'] for x in p['dialogue']]
     assert next(x for x in lines if x['text'] == 'at dawn')['source'] == 'adapted'
     assert sum(x['text'] == 'I will go at dawn,' for x in lines) == 1 and scriptkit.verify(script) == []
+
+
+def test_every_request_carries_the_shape_of_its_answer():
+    shapes = {}
+    good = model()
+    def keep(p):
+        shapes[p['task']] = p['schema']
+        return good(p)
+    sw.write_script(BRIEF, keep, medium='comic', pages=1)
+    assert set(shapes) >= {'director', 'outline', 'stage', 'letter', 'edit'}
+    assert 'quotes' in shapes['director']['properties'] and all(s['properties'] for s in shapes.values())
+    line = shapes['letter']['properties']['panels']['items']['properties']['lines']['items']['properties']
+    assert line['speaker']['enum'] == ['miller', 'son', 'narrator'] and None in line['anchor']['enum']
+
+
+def test_the_earlier_order_and_a_page_without_an_editor_can_be_asked_for():
+    seen = []
+    sw.write_script(BRIEF, model(seen=seen), medium='comic', pages=1, editor=False)
+    assert 'edit' not in seen
+    with pytest.raises(ValueError, match='flow must be'):
+        sw.write_script(BRIEF, model(), medium='comic', pages=1, flow='sideways')

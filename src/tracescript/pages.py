@@ -112,6 +112,37 @@ def setting(panels: list[dict], before: dict | None) -> None:
         last = {'location': place or last.get('location'), 'time_of_day': hour if hour not in (None, 'unspecified') else last.get('time_of_day')}
 
 
+# ---- the shape of each answer, for back-ends that can enforce one ------------------------------------------------------
+def _list(items: dict, **limits) -> dict:
+    return {'type': 'array', 'items': items, **limits}
+
+
+def _line_fields(ids: list[str], characters: list[str]) -> dict:
+    return {'speaker': sw._choice([*characters, 'narrator']), 'text': {'type': 'string'}, 'kind': sw._choice(sw.KINDS),
+            'source': sw._choice(sw.SOURCE_TYPES), 'anchor': {'type': ['string', 'null'], 'enum': [*ids, None]}}
+
+
+def stage_schema(low: int, high: int, ids: list[str], characters: list[str], times: list[str]) -> dict:
+    text = {'type': 'string'}
+    return sw._object(panels=_list(sw._object(
+        when=sw._choice([*dict.fromkeys(times), sw.SAME_MOMENT]), place=text, time_of_day=sw._choice(sw.TIMES_OF_DAY), elapsed=text, description=text,
+        characters=_list(sw._object(id=sw._choice(characters), emotion=text)),
+        sources=_list(sw._choice(ids)) if ids else _list(text, maxItems=0), shot=sw._choice(sw.SHOTS), size=sw._choice(sw.SIZES),
+        camera=sw._choice(sw.CAMERAS), transition=sw._choice(sw.TRANSITIONS), lighting=text, mood=text,
+        effects=_list(sw._choice(sw.EFFECTS), maxItems=3)), minItems=low, maxItems=high))
+
+
+def letter_schema(panels: int, room: int, ids: list[str], characters: list[str]) -> dict:
+    return sw._object(panels=_list(sw._object(panel={'type': 'integer'}, need={'type': 'string'}, lines=_list(
+        sw._object(**_line_fields(ids, characters)), maxItems=room)), minItems=panels, maxItems=panels))
+
+
+def edit_schema(ids: list[str], characters: list[str]) -> dict:
+    number, line = {'type': 'integer'}, _line_fields(ids, characters)
+    return sw._object(lines=_list(sw._object(line=number, **line)), cut=_list(number), add=_list(sw._object(panel=number, **line), maxItems=2),
+                      pictures=_list(sw._object(panel=number, description={'type': 'string'})))
+
+
 # ---- the three calls ----------------------------------------------------------------------------------------------------
 def stage(ask, c: dict) -> list[dict]:
     """The page as pictures only."""
@@ -169,7 +200,7 @@ def stage(ask, c: dict) -> list[dict]:
         f'time_of_day: {list(sw.TIMES_OF_DAY)}; effects (0 to 2): {list(sw.EFFECTS)}.\n'
         'JSON: {"panels": [{"when": str, "place": str, "time_of_day": str, "elapsed": str, "description": str, "characters": '
         '[{"id": name, "emotion": str}], "sources": [id], "shot": str, "size": str, "camera": str, "transition": str, "lighting": str, '
-        '"mood": str, "effects": [str]}]}', check, 'stage')
+        '"mood": str, "effects": [str]}]}', check, 'stage', stage_schema(low, high, [a['id'] for a in passages], c['characters'], c['order']))
     panels = reply['panels']
     snap_times(panels, c['order'], anchors)
     setting(panels, c['last'])
@@ -329,7 +360,7 @@ def letter(ask, panels: list[dict], c: dict) -> list[dict]:
         'source: "verbatim" for a quoted line; "adapted" when the line carries over something a passage says, in speech or caption, with anchor = the id of that passage; '
         '"invented" when what it says is not in the story, with anchor null.\n'
         'JSON: {"panels": [{"panel": int, "need": str, "lines": [{"speaker": str, "text": str, "kind": str, "source": str, "anchor": id or null}]}]}',
-        check, 'letter', lambda r: gaps(r['done'], c))
+        check, 'letter', letter_schema(len(panels), medium.max_lines_per_panel, list(c['wanted']), c['characters']), lambda r: gaps(r['done'], c))
     return reply['done']
 
 
@@ -344,7 +375,7 @@ def supply(ask, panels: list[dict], c: dict) -> None:
         at = next((p for p in panels if home in p['sources']), panels[-1])
         if a['kind'] == 'quote' and a['text'] not in here:
             who = {'speaker': a['said_by']} if a.get('said_by') else ask(f'{c["context"]}\nWho says {a["text"]!r}? One name from the cast.\nJSON: {{"speaker": str}}',
-                      lambda r: [] if match_name(r.get('speaker'), c['characters']) else [f'choose from {c["characters"]}'], 'speaker')
+                      lambda r: [] if match_name(r.get('speaker'), c['characters']) else [f'choose from {c["characters"]}'], 'speaker', sw._object(speaker=sw._choice(c['characters'])))
             at['dialogue'].append({'speaker': who['speaker'], 'text': a['text'], 'kind': 'speech', 'source': 'verbatim', 'anchor': a['id']})
         if a['kind'] == 'requirement' and a['id'] not in cited:
             told = sw._QUOTE.sub('', a['text']).strip(' ,')
@@ -405,7 +436,7 @@ def edit(ask, panels: list[dict], c: dict, valid) -> list[dict]:
             'Leave good lines alone, do not send them back, and add at most two captions. A quoted line (verbatim) keeps its words. Labels: "adapted" with the id of the passage it carries over, or "invented" with anchor null.\n'
             'JSON: {"lines": [{"line": int, "speaker": str, "text": str, "kind": str, "source": str, "anchor": id or null}], "cut": [line numbers], '
             '"add": [{"panel": int, "speaker": str, "text": str, "kind": str, "source": str, "anchor": id or null}], "pictures": [{"panel": int, "description": str}]}; '
-            'use empty lists where nothing needs correcting.', check, 'edit', None, 2)['done']
+            'use empty lists where nothing needs correcting.', check, 'edit', edit_schema(list(c['wanted']), c['characters']), None, 2)['done']
     except ValueError:
         return panels
 
@@ -427,8 +458,8 @@ def write_page(generator, system: str, c: dict) -> list[dict]:
         c['attempt'] = prompt['attempt']                              # an unreadable reply uses up a try as well
         return generator(prompt)
 
-    def ask(user, check, task, soft=None, attempts=None):
-        return sw._ask(counted, system, user, {'type': 'object'}, check, attempts or c['attempts'], soft=soft, polish=1, task=task)
+    def ask(user, check, task, schema, soft=None, attempts=None):
+        return sw._ask(counted, system, user, schema, check, attempts or c['attempts'], soft=soft, polish=1, task=task)
     panels = letter(ask, stage(ask, c), c)
     errors = c['valid'](panels)
     if errors: raise ValueError('page failed validation: ' + '; '.join(errors))

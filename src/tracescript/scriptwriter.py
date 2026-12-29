@@ -757,7 +757,7 @@ def _with_lines(schema: dict, staged: bool) -> dict:
 
 
 def _ask(generator, system: str, user: str, schema: dict, check, attempts: int, soft=None, polish: int = 2, task: str = '') -> dict:
-    """Ask until `check` passes. Each prompt carries `task` (director, outline, talk or page) and an empty `verdict` dict that is
+    """Ask until `check` passes. Each prompt carries `task` (director, outline, stage, letter, edit, or talk and page) and an empty `verdict` dict that is
     filled in once the answer is judged ({"accepted": bool, "problems": [...]}), so a wrapper such as recorder.Recorder can
     keep answers together with what the checkers said about them."""
     problems, rejected, best = [], '', None
@@ -813,10 +813,12 @@ def _names(found) -> list[str]:
     return [x for x in dict.fromkeys(out) if x and x not in ('narrator', 'sfx', 'caption', 'none')]
 
 
-def direct(brief: str, generator, *, characters: list[str] = (), cues: dict | None = None, attempts: int = 3, chunk: int = 24) -> dict:
+def direct(brief: str, generator, *, characters: list[str] = (), cues: dict | None = None, attempts: int = 3, chunk: int = 24,
+           quotes: bool = False) -> dict:
     """Read the whole brief before any page is planned. Returns {'characters': [names], 'looks': {name: text},
     'sentences': {anchor id: {'text', 'time', 'view'}}}. There is no limit on characters or on the length of the brief:
-    a long one is read `chunk` sentences at a time, each call knowing the cast found so far."""
+    a long one is read `chunk` sentences at a time, each call knowing the cast found so far. With `quotes` it also returns
+    'quotes': {anchor id: name}, who says each quoted line."""
     sentences = [a for a in extract_anchors(brief, cues) if a['kind'] == 'requirement']
     cast, looks, told, voices = _names(characters), {}, {}, {}
     string = {'type': 'string'}
@@ -827,7 +829,10 @@ def direct(brief: str, generator, *, characters: list[str] = (), cues: dict | No
                              id=_choice([a['id'] for a in part]), time=_choice(DIRECTED_TIMES), viewpoint=string)})
         spoken = [a for a in extract_anchors(brief, cues) if a['kind'] == 'quote' and any(p['start'] <= a['start'] and a['end'] <= p['end'] for p in part)]
         ask_quotes = (f'QUOTED LINES: {json.dumps([{"id": a["id"], "text": a["text"]} for a in spoken], ensure_ascii=False)}\n'
-                      'quotes: for every quoted line the name, from characters, of the one who says it.\n') if spoken and FLOW == 'pictures_first' else ''
+                      'quotes: for every quoted line the name, from characters, of the one who says it.\n') if spoken and quotes else ''
+        if ask_quotes:
+            schema['properties']['quotes'] = {'type': 'array', 'items': _object(id=_choice([a['id'] for a in spoken]), speaker=string)}
+            schema['required'].append('quotes')
         reply = _ask(generator, 'You direct a comic or manga before it is drawn. Answer with JSON only.',
                      f'Read this brief as its director.\nSENTENCES: {json.dumps([{"id": a["id"], "text": a["text"]} for a in part], ensure_ascii=False)}\n'
                      + ask_quotes +
@@ -913,7 +918,7 @@ def write_script(brief: str, generator, *, medium: str, pages: int | None = None
     direction = direction or (resume or {}).get('direction')
     if direction is None and not characters:                # nobody named a cast: the director reads the story first
         try:
-            direction = direct(brief, generator, cues=cues, attempts=attempts)
+            direction = direct(brief, generator, cues=cues, attempts=attempts, quotes=flow == 'pictures_first')
         except ValueError:
             direction = {'characters': [], 'looks': {}, 'sentences': {}}
     if not characters:
