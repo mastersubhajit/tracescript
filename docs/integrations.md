@@ -35,7 +35,7 @@ install at all is needed for the [hosted Space](#hosted-on-the-tracescript-space
 
 ### Claude Desktop
 
-1. Build the extension: `python scripts/build_mcpb.py` writes `dist/tracescript-0.1.2.mcpb`.
+1. Build the extension: `python scripts/build_mcpb.py` writes `dist/tracescript-0.1.3.mcpb`.
 2. Double-click it, or open **Settings > Extensions** in Claude Desktop and install it from there.
 3. Pick the model, and add the API key it needs, in the extension's settings.
 

@@ -1,4 +1,8 @@
 # Changelog
+## 0.1.3
+
+- README only, no change in behaviour: the benchmark now has three writers and adds one prompt that carries tracescript's instructions, which does about as well on dialogue and gives panels that are easier to draw. The limitations say that a line marked `invented` can still come from the story.
+
 ## 0.1.2
 
 - Pages are now written pictures first: the model stages a page as panels of one instant each, writes the lettering with those pictures in view, then reads the page once as an editor (`tracescript.pages`). On 84 test runs with two hosted models every run gave a script. `flow="words_first"` keeps the earlier order and `editor=False` skips the last reading.
