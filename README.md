@@ -55,7 +55,7 @@ That timeline is a graph you can read: panels in reading order, each placed in s
 3. **A director step.** Leave the cast out and the model finds it; it also marks which sentences are now, past, meanwhile, dream or loop, and whose viewpoint each part is told from. Your own words about time, and your edits, win.
 4. **Built to be drawn.** Each panel has shot, camera angle, setting, time of day, light, mood, effects, transition and acting; each line has a balloon style; sound effects say what makes the sound.
 5. **Comic and manga craft.** Panel count follows the pacing of each page, with polyptychs and splash pages; manga reads right to left.
-6. **Faithful to your text.** Your quoted lines appear exactly once and every part of the brief is used. Each line is marked `verbatim`, `adapted` or `invented`, with character positions into your text, so you can see what the model added.
+6. **Faithful to your text.** Your quoted lines appear exactly once and every part of the brief is used. Each line is marked `verbatim`, `adapted` or `invented`, with character positions into your text. Code checks that every mark is well formed, not that it is true: see [Limitations](#limitations).
 7. **Use it anywhere.** A Python library, a command line, a JSON HTTP API and an MCP server, with ready plugins for Claude, ChatGPT and Gemini.
 8. **Your model.** Local (Ollama, Transformers) or hosted (OpenAI-compatible, Gemini, Claude), or your own plugin.
 
@@ -308,23 +308,43 @@ The hosted Space in the first row already serves this over HTTPS with per‑user
 
 ## Benchmark
 
-The same model alone and with tracescript 0.1.2, on the openings of 42 published folk and fairy tales that were not used to tune it. Two writers, one script each per tale. Preferences are blinded verdicts by another language model, asked in both orders; no person rated the scripts.
+tracescript 0.1.2 against two single prompts, on the openings of 42 published folk and fairy tales that were not used to tune it. Three writers (Qwen 3.8 27B, GPT-OSS 120B, Claude Sonnet 5.6) wrote one two-page script per tale each, 126 scripts per column. The *short prompt* asks for the script in a few lines. The *full prompt* carries the instructions tracescript gives its steps, in one request, and is asked again, up to five times in all, until pages, panels and quotes are right.
 
-| | Model alone | With tracescript |
+| | Short prompt | Full prompt | tracescript |
+|---|---|---|---|
+| Model calls per script | 1.0 | 1.2 | 10.3 |
+| Tokens per script | 2,000 | 4,900 | 30,300 |
+| Lines of speech and thought per page | 3.5 | 3.2 | 5.3 |
+| Sentences of the story told | 67% | 87% | 90% |
+| ... without counting captions | 45% | 46% | 58% |
+| Quotes kept as one exact line | 53% | 99% | 100% |
+| Quotes with their words kept in order | 90% | 100% | 100% |
+| Lines taken from the story that name their source | not asked | 88% | 76% |
+
+Another language model compared the scripts in pairs, blind and in both orders. Each cell gives the pairs won by tracescript, won by the prompt, and drawn.
+
+| | Against the short prompt | Against the full prompt |
 |---|---|---|
-| Quoted passages kept word for word | 53% | 100% |
-| Sentences of the story told in the lettering | 64% | 89% |
-| Pieces of lettering per page | 5.3 | 7.6 |
-| Preferred overall (53 draws) | 5 | 26 |
-| Easier to draw from (36 draws) | 29 | 19 |
+| Better dialogue | 58 : 14 (54 drawn) | 39 : 26 (61 drawn), not significant |
+| Better overall | 34 : 5 (87 drawn) | 16 : 15 (95 drawn) |
+| Clearer about when things happen | 38 : 13 (75 drawn) | 13 : 33 (80 drawn) |
+| Easier to draw from | 19 : 57 (50 drawn) | 7 : 91 (28 drawn) |
 
-The writers were Qwen 3.8 27B and GPT-OSS 120B. Most of the overall preference came from GPT-OSS; with Qwen most pairs were draws, and its scripts were easier to draw from without tracescript. Part of the preference comes from the framing, place and time that now open the picture descriptions: with those removed it was 19 to 9 and no longer significant. A script took 10 to 12 model calls instead of one, and about 26,000 to 33,000 tokens instead of 1,500 to 2,000.
+How to read this:
+
+- **One careful prompt does about as well on dialogue**, for a tenth of the calls, and its panels are judged easier to draw. The gain over the short prompt comes from the instructions, not from working in steps.
+- tracescript tells more of the story in speech; the full prompt leaves more of it to narration boxes alone. Its scripts are also longer, about twice the words of the short prompt, and that may sway the judge.
+- Part of the lead over the short prompt comes from the framing, place and time that open each picture description. Without them, clarity is even (28 : 29) and the overall lead shrinks to 22 : 11; dialogue holds at 47 : 18.
+- The short prompt rarely loses a quote. It mostly splits it over two balloons.
+- **No person rated these scripts.**
 
 `scripts/benchmark_scripts.py` compares one direct prompt, page by page without checks, and tracescript on the same model. Several measures are things tracescript checks by construction, so they show the checks work, not that its writing is better.
 
 ## Limitations
 
 - The checks cannot tell whether an adapted line keeps your meaning, or whether the writing is good.
+- **`invented` does not prove that a line is new.** A line that restates your story can be marked `invented` and still pass every check, because that mark needs no source. In the benchmark above, 24% of the lines taken from the story named no source. In 0.1.1 it was worse, 71% in our tests, because one prompt never showed the model the source ids; 0.1.2 fixes that. If the record matters, have the finished script labelled a second time and compare.
+- Its panels are harder to draw from than those of a single prompt.
 - Small local models often fail the checks and write thinner pages than published work.
 - Long-story coherence has not been measured.
 - Time words outside English are a short, unreviewed list.
