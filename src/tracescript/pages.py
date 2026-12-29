@@ -84,6 +84,8 @@ def settle_label(line: dict, known: set[str]) -> None:
     fixed = {}
     if source not in sw.SOURCE_TYPES or source == 'invented' or anchor not in known:
         fixed = {'source': 'invented', 'anchor': None}
+    elif source == 'verbatim':                                        # called only for text that is no quote of the user
+        fixed = {'source': 'adapted'}
     if any(line.get(k) != v for k, v in fixed.items()):
         line.update(fixed, relabelled=True)
 
@@ -95,15 +97,17 @@ def setting(panels: list[dict], before: dict | None) -> None:
     for panel in panels:
         place, hour = str(panel.get('location') or '').strip().rstrip('.'), panel.get('time_of_day')
         since = str(panel.get('elapsed') or '').strip().rstrip('.')
+        panel['shot'] = panel.get('shot') if panel.get('shot') in sw.SHOTS else 'medium'
         said = set(sw._tokens(' '.join(panel['description'].split()[:14])))
         moved = place and place.casefold() != str(last.get('location') or '').strip().rstrip('.').casefold()
         parts = []
         if since and not set(sw._tokens(since)) - _SMALL <= said: parts.append(since)
         if moved and not set(sw._tokens(place)) - _SMALL <= said: parts.append(place)
         if hour not in (None, 'unspecified', last.get('time_of_day')) and hour not in said and hour not in since.casefold(): parts.append(hour)
-        if parts:
-            lead = ', '.join(parts)
-            panel['description'] = f'{lead[0].upper()}{lead[1:]}. {panel["description"]}'
+        framing = sw.shot_phrase(panel.get('shot'), panel.get('camera') if panel.get('camera') != 'eye_level' else None)
+        lead = [x for x in (framing, ', '.join(parts)) if x and not panel['description'].casefold().startswith(x.casefold())]
+        panel['opening'] = ' '.join(f'{x[0].upper()}{x[1:]}.' for x in lead)
+        panel['description'] = f'{panel["opening"]} {panel["description"]}'.strip()
         panel['new_scene'] = bool(moved or since or (last and hour not in (None, 'unspecified', last.get('time_of_day'))) or not last)
         last = {'location': place or last.get('location'), 'time_of_day': hour if hour not in (None, 'unspecified') else last.get('time_of_day')}
 
@@ -115,13 +119,12 @@ def stage(ask, c: dict) -> list[dict]:
     passages = [a for a in anchors if a['id'] in wanted and a['kind'] == 'requirement']
     low, high = c['bounds']
     aim = max(low, min(high, max(5, len(passages) + 1)))
-    tries = {'n': 0}
 
     def check(reply):
-        tries['n'] += 1
+        n_try = c['attempt'] + 1
         panels = [p for p in reply.get('panels') or [] if isinstance(p, dict)]
         errors = []
-        if len(panels) > high and tries['n'] >= c['attempts']: panels = panels[:high]
+        if len(panels) > high and n_try >= c['attempts']: panels = panels[:high]
         if not low <= len(panels) <= high: errors.append(f'{len(panels)} panels: this page takes {low} to {high}')
         reply['panels'] = panels
         shown = set()
@@ -141,8 +144,8 @@ def stage(ask, c: dict) -> list[dict]:
             panel['dialogue'] = []
             words = len(panel['description'].split())
             if not words: errors.append(f'panel {n}: no description')
-            elif words > PICTURE_WORDS and tries['n'] < 3: errors.append(f'panel {n}: {words} words; one instant fits in 35')
-        if tries['n'] < 3:
+            elif words > PICTURE_WORDS and n_try < 3: errors.append(f'panel {n}: {words} words; one instant fits in 35')
+        if n_try < 3:
             errors += [f'no panel shows {a["id"]} ({a["text"]!r}): show it and put {a["id"]} in "sources"' for a in passages if a['id'] not in shown]
         return errors
 
@@ -151,7 +154,8 @@ def stage(ask, c: dict) -> list[dict]:
         '- One panel is one instant that a single still drawing can hold: one main action by one or two people. If somebody does a '
         'thing and then another, those are two panels, or you show only the one that tells the most.\n'
         '- description: 15 to 35 plain words. Who is there, by name, what they are doing, the face or gesture that shows what they '
-        'feel, and only the surroundings that matter. No thoughts, causes, sounds, camera words or lighting effects.\n'
+        'feel, the light or weather, and one concrete detail of the surroundings that gives the panel its mood. Active verbs, nothing vague. No thoughts, causes or sounds. '
+        'The framing goes into shot and camera, not here; vary it from panel to panel.\n'
         '- Together the panels must let a reader who has never seen the story follow it: show who is who early, show each turn of '
         'the events, and show the act that causes the next one. Follow the passages in order, leave no event out, add none that '
         'changes the story.\n'
@@ -198,8 +202,10 @@ def tidy_lines(panels: list[dict], c: dict, last: bool) -> list[str]:
                  **{k: x[k] for k in ('relabelled', 'rekinded') if k in x}}
             if x['kind'] not in sw.KINDS: x['kind'] = 'speech'
             bare = sw._unwrap(text)
+            if bare not in quotes and (whole := next((q for q in mine if _part_of(bare, q)), None)):
+                bare = whole                                          # a quote cut into pieces is put together again; the copies go below
             if bare in quotes:
-                x['text'] = bare
+                x['text'] = text = bare
                 if bare not in mine: continue                         # it belongs to another page
             elif again := next((q for q in quotes if sw._copies(text, q)), None):
                 if last or c['tries'] > 1: continue
@@ -249,6 +255,11 @@ def tidy_lines(panels: list[dict], c: dict, last: bool) -> list[str]:
     return errors
 
 
+def _part_of(text: str, quote: str) -> bool:
+    words, whole = sw._tokens(text), sw._tokens(quote)
+    return 3 <= len(words) < len(whole) and any(whole[i:i + len(words)] == words for i in range(len(whole)))
+
+
 def spread(panels: list[dict], room: int) -> None:
     """Lines over a panel's limit move to the next panel, or the one before, that has room; nothing changes order."""
     for k in [*range(len(panels) - 1), *range(len(panels) - 1, 0, -1)]:
@@ -277,9 +288,9 @@ def gaps(panels: list[dict], c: dict) -> list[str]:
 
 RULES = ('- Read in order, pictures and lettering together must tell the page to somebody who has never seen the story.\n'
          '- Captions are the voice of the storyteller in one short sentence, not a label such as "Forest, morning". Use them where time or place jumps and for what '
-         'no picture can show but the reader needs: who somebody is, why it happens, how long it lasted. Never describe the picture. Two or three on a page are enough.\n'
+         'no picture can show but the reader needs: who somebody is, why it happens, how long it lasted. Never say what the picture shows, never tell in a caption what could be acted out, no poetry. Two or three on a page are enough.\n'
          '- Speech: only people drawn in that panel speak, or somebody just outside it as offpanel. Decide who would really say it at that instant '
-         'and to whom. Every line wants something, answers something or refuses something, and follows from the line before it. Give each person their own way of talking. '
+         'and to whom. Every line wants something, answers something or refuses something, and follows from the line before it. Give each person their own way of talking, so that one could tell them apart without names. '
          'Nobody tells another what both know, describes what we see, or speaks in general phrases that would fit any story.\n'
          '- Speech carries the story. Where a passage reports what somebody said, asked, warned, promised or felt, let them say all of it that matters, to each '
          'other, in natural whole sentences. From "The baker warned his daughter never to open the oven" comes: baker: "Whatever you smell, that oven stays shut." '
@@ -299,15 +310,14 @@ def letter(ask, panels: list[dict], c: dict) -> list[dict]:
             who = f', said by {a["said_by"]}' if a.get('said_by') else ''
             held.append(f'{a["text"]!r} (id {a["id"]}{who}{", said around panel " + " or ".join(map(str, at)) if at else ""})')
     aim = round(len(panels) * 1.6)
-    tries = {'n': 0}
 
     def check(reply):
-        tries['n'] += 1; c['tries'] = tries['n']
+        n_try = c['tries'] = c['attempt'] + 1
         rows = {int(r.get('panel', 0)): r.get('lines') or [] for r in reply.get('panels') or []}
         if not any(rows.values()): return ['write the lettering of the panels']
         for n, p in enumerate(panels, 1): p['dialogue'] = [dict(x) for x in rows.get(n, []) if isinstance(x, dict)]
-        errors = tidy_lines(panels, c, tries['n'] >= c['attempts'] - 1)
-        if errors and tries['n'] >= c['attempts']:
+        errors = tidy_lines(panels, c, n_try >= c['attempts'] - 1)
+        if errors and n_try >= c['attempts'] - 1:
             supply(ask, panels, c); errors = tidy_lines(panels, c, True)
         reply['done'] = copy.deepcopy(panels)
         return errors
@@ -354,7 +364,9 @@ def edit(ask, panels: list[dict], c: dict, valid) -> list[dict]:
             k = int(row.get('panel', 0)) - 1
             text = sw._plain(row.get('description'))
             text = re.sub(r'\s*\(drawn:.*', '', text)                       # the listing's own notes, copied along
-            if 0 <= k < len(new) and 10 <= len(text.split()) <= PICTURE_WORDS + 15: new[k]['description'] = text
+            if 0 <= k < len(new) and 10 <= len(text.split()) <= PICTURE_WORDS + 15:
+                start = new[k].get('opening', '')
+                new[k]['description'] = text if text.startswith(start) else f'{start} {text}'
         gone = {int(n) for n in reply.get('cut') or []}
         for row in reply.get('lines') or []:
             n = int(row.get('line', 0)) - 1
@@ -408,11 +420,15 @@ def write_page(generator, system: str, c: dict) -> list[dict]:
         + (f'THE STORY BEFORE THIS PAGE: {dump(done)}\nTHE LAST PANELS OF THE PAGE BEFORE:\n{view(c["earlier"][-4:], True)}\n' if done or c['earlier'] else '')
         + f'PAGE {c["n"]} OF {c["pages"]}. THE PASSAGES IT TELLS, with their ids: {dump([{"id": a["id"], "text": a["text"]} for a in mine]) if mine else dump(c["beat"])}\n'
         + (f'PLAN FOR THIS PAGE: {dump(c["beat"])} Where the plan disagrees with the passages, follow the passages.\n' if mine else '')
-        + (f'NOT YET, it comes on a later page: {dump(c["after"])}\n' if c['after'] else 'This is the last page: it reaches the last event, and may close on one panel that shows how that event lands on the people there. It settles nothing the story leaves open.\n')
+        + (f'NOT YET, it comes on a later page: {dump(c["after"])}\n' if c['after'] else 'This is the last page: it reaches the last event, and may close on one panel, in the same place with the same people a moment later, that shows how it lands on them. It settles nothing the story leaves open and brings in nobody new.\n')
         + (f'It is told through the eyes of {" then ".join(c["views"])}.\n' if c['views'] else ''))
 
+    def counted(prompt):
+        c['attempt'] = prompt['attempt']                              # an unreadable reply uses up a try as well
+        return generator(prompt)
+
     def ask(user, check, task, soft=None, attempts=None):
-        return sw._ask(generator, system, user, {'type': 'object'}, check, attempts or c['attempts'], soft=soft, polish=1, task=task)
+        return sw._ask(counted, system, user, {'type': 'object'}, check, attempts or c['attempts'], soft=soft, polish=1, task=task)
     panels = letter(ask, stage(ask, c), c)
     errors = c['valid'](panels)
     if errors: raise ValueError('page failed validation: ' + '; '.join(errors))

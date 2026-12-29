@@ -89,3 +89,28 @@ def test_names_and_long_lines_and_crowded_panels():
 def test_a_story_that_opens_long_ago_is_not_a_flashback():
     assert [a['time'] for a in sw.extract_anchors(BRIEF) if a['kind'] == 'requirement'][0] == 'now'
     assert sw.extract_anchors('Ten years ago Joel left. Now he is back.')[0]['time'] == 'past'
+
+
+def test_a_quote_cut_into_pieces_is_put_together_again():
+    def spoil(p, r):
+        if p['task'] == 'letter':
+            r['panels'][3]['lines'][0].update(text='I will go', source='verbatim')
+            r['panels'][4]['lines'].append({'speaker': 'son', 'text': 'go at dawn', 'kind': 'speech', 'source': 'verbatim', 'anchor': r['panels'][3]['lines'][0]['anchor']})
+    script = write(spoil=spoil)
+    texts = [x['text'] for p in script['pages'][0]['panels'] for x in p['dialogue']]
+    assert texts.count('I will go at dawn,') == 1 and 'I will go' not in texts and 'go at dawn' not in texts
+
+
+def test_unreadable_replies_count_as_tries_and_a_short_piece_of_a_quote_is_not_called_verbatim():
+    calls = []
+    def spoil(p, r):
+        if p['task'] == 'letter':
+            calls.append(1)
+            r['panels'][1]['lines'].append({'speaker': 'son', 'text': 'at dawn', 'kind': 'speech', 'source': 'verbatim', 'anchor': r['panels'][3]['lines'][0]['anchor']})
+            r['panels'] = r['panels'][:3]
+    good = model(spoil=spoil)
+    broken = lambda p: '{"panels": [' if p['task'] == 'letter' and p['attempt'] < 2 else good(p)
+    script = sw.write_script(BRIEF, broken, medium='comic', pages=1)
+    lines = [x for p in script['pages'][0]['panels'] for x in p['dialogue']]
+    assert next(x for x in lines if x['text'] == 'at dawn')['source'] == 'adapted'
+    assert sum(x['text'] == 'I will go at dawn,' for x in lines) == 1 and scriptkit.verify(script) == []

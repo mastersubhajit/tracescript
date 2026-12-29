@@ -325,7 +325,11 @@ def parse_reply(reply) -> dict:
         reply = reply.strip()
         if reply.startswith('```'):
             reply = reply.split('\n', 1)[1].rsplit('```', 1)[0]
-        reply = json.loads(reply)
+        try:
+            reply = json.loads(reply)
+        except ValueError:                          # words around the object are ignored
+            if '{' not in reply: raise
+            reply = json.loads(reply[reply.index('{'):reply.rindex('}') + 1])
     if not isinstance(reply, dict):
         raise ValueError('reply must be a JSON object')
     return reply
@@ -1175,7 +1179,10 @@ def art_prompt(panel: dict) -> str:
     """One line describing the picture, for an artist or an image model. Lettering is left out: it is added afterwards."""
     say = lambda value: str(value or '').replace('_', ' ')
     acting = ', '.join(f'{c["id"]} {c["emotion"]}' for c in panel['characters'] if str(c.get('emotion') or '').strip())
-    parts = (shot_phrase(panel['shot'], panel.get('camera') or 'eye_level') or f'{say(panel["shot"])} shot', panel['description'].rstrip('.'), acting,
+    framing = shot_phrase(panel['shot'], panel.get('camera') or 'eye_level') or f'{say(panel["shot"])} shot'
+    if panel['description'].casefold().startswith(framing.split(',')[0]):
+        framing = ''                                            # the description already opens with it
+    parts = (framing, panel['description'].rstrip('.'), acting,
              panel.get('location'), say(panel.get('time_of_day')).replace('unspecified', ''), panel.get('lighting'), panel.get('mood'),
              ', '.join(say(x) for x in panel.get('effects', [])))
     return '. '.join(str(p) for p in parts if p) + '.'
